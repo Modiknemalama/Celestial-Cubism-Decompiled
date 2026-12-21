@@ -131,9 +131,9 @@ public abstract class LivingEntityMixin extends Entity {
             Vec3 var4 = SeamCrossing.spacePull(var3, this);
             if (var4 != null) {
                label64:
-               if (!this.isNoGravity() && !((LivingEntity)this).hasEffect(MobEffects.LEVITATION)) {
+               if (!this.isNoGravity() && !((LivingEntity)(Object)this).hasEffect(MobEffects.LEVITATION)) {
                   LivingEntityMixin var15 = this;
-                  if (this instanceof Player) {
+                  if ((Object)this instanceof Player) {
                      Player var14 = (Player)var15;
                      if (var14.getAbilities().flying) {
                         break label64;
@@ -150,7 +150,7 @@ public abstract class LivingEntityMixin extends Entity {
                double var17 = 1.0 - Math.min(1.0, var4.length());
                if (var17 > 0.02) {
                   LivingEntityMixin var20 = this;
-                  if (this instanceof Player) {
+                  if ((Object)this instanceof Player) {
                      Player var19 = (Player)var20;
                      if (!var19.getAbilities().flying
                         && this.jumping != var19.isShiftKeyDown()
@@ -167,9 +167,9 @@ public abstract class LivingEntityMixin extends Entity {
                int var5;
                var5 = SeamInteraction.regionFace(var3, this.getX(), this.getZ());
                label74:
-               if (!this.onGround() && !((LivingEntity)this).hasEffect(MobEffects.LEVITATION) && !GravityLock.locked(this)) {
+               if (!this.onGround() && !((LivingEntity)(Object)this).hasEffect(MobEffects.LEVITATION) && !GravityLock.locked(this)) {
                   LivingEntityMixin var7 = this;
-                  if (this instanceof Player) {
+                  if ((Object)this instanceof Player) {
                      Player var6 = (Player)var7;
                      if (var6.getAbilities().flying) {
                         break label74;
