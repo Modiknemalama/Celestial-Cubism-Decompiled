@@ -47,7 +47,7 @@ public final class CoreCavern extends Feature<NoneFeatureConfiguration> {
          BlockState var16 = ((Block)CoreBlocks.BUDDING_BEDROCK.get()).defaultBlockState();
          MutableBlockPos var17 = new MutableBlockPos();
          boolean var18 = false;
-         ArrayList var19 = new ArrayList();
+         ArrayList<int[]> var19 = new ArrayList<>();
          int[] var20 = new int[3];
 
          for (int var21 = 0; var21 < 16; var21++) {
