@@ -16,6 +16,8 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedData.Factory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.jspecify.annotations.Nullable;
 
 public final class MoonOrbit extends SavedData {
@@ -44,7 +46,7 @@ public final class MoonOrbit extends SavedData {
    }
 
    public static void register() {
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((ServerStartedEvent var0) -> {
          MinecraftServer var1 = var0.getServer();
          ServerLevel var2 = var1.overworld();
          SeamLayout var3 = SeamLayout.of(var2);
@@ -54,7 +56,7 @@ public final class MoonOrbit extends SavedData {
       });
       NeoForge.EVENT_BUS
          .addListener(
-            var0 -> var0.getDispatcher()
+            (RegisterCommandsEvent var0) -> var0.getDispatcher()
                .register(
                   (LiteralArgumentBuilder)Commands.literal("moonorbit")
                      .then(
