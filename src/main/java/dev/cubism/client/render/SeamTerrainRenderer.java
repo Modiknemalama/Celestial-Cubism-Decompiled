@@ -368,7 +368,7 @@ public final class SeamTerrainRenderer {
       private @Nullable AABB cachedBox;
 
       private Section(SectionRenderDispatcher var1, BlockPos var2, long var3) {
-         super(var1, -1, var2.getX(), var2.getY(), var2.getZ());
+         var1.super(-1, var2.getX(), var2.getY(), var2.getZ());
          this.column = var3;
       }
 
