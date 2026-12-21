@@ -850,7 +850,7 @@ public final class CubeFlight {
    private static void cross(LocalPlayer var0, boolean var1) {
       SeamLayout var2 = SeamLayout.of(var0);
       if (var2 != null) {
-         Object var3 = var0.isPassenger() ? var0.getRootVehicle() : var0;
+         Entity var3 = var0.isPassenger() ? var0.getRootVehicle() : var0;
          Vec3 var4 = var3.getBoundingBox().getCenter();
          int var5 = SeamInteraction.regionFace(var2, var4.x, var4.z);
          int var6 = SeamCrossing.gravityFace(var2, var0);
