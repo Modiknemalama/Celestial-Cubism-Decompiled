@@ -22,70 +22,36 @@ final class PlanetRings {
    private PlanetRings() {
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    static void prepare() {
       if (mesh == null || mesh.isClosed()) {
-         Throwable var0 = null;
-         Object var1 = null;
-
+         ByteBufferBuilder buffer = new ByteBufferBuilder(VERTICES * DefaultVertexFormat.POSITION.getVertexSize());
          try {
-            ByteBufferBuilder var2 = new ByteBufferBuilder(768 * DefaultVertexFormat.POSITION.getVertexSize());
+            BufferBuilder builder = new BufferBuilder(buffer, Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+            float x = 1.0F;
+            float z = 0.0F;
 
+            for (int side = 1; side <= SIDES; side++) {
+               double angle = (Math.PI * 2.0) * side / SIDES;
+               float nextX = (float)Math.cos(angle);
+               float nextZ = (float)Math.sin(angle);
+               builder.addVertex(x, 0.0F, z);
+               builder.addVertex(x, 1.0F, z);
+               builder.addVertex(nextX, 1.0F, nextZ);
+               builder.addVertex(x, 0.0F, z);
+               builder.addVertex(nextX, 1.0F, nextZ);
+               builder.addVertex(nextX, 0.0F, nextZ);
+               x = nextX;
+               z = nextZ;
+            }
+
+            MeshData meshData = builder.buildOrThrow();
             try {
-               BufferBuilder var3 = new BufferBuilder(var2, Mode.TRIANGLES, DefaultVertexFormat.POSITION);
-               float var4 = 1.0F;
-               float var5 = 0.0F;
-
-               for (int var6 = 1; var6 <= 128; var6++) {
-                  double var7 = (Math.PI * 2) * var6 / 128.0;
-                  float var9 = (float)Math.cos(var7);
-                  float var10 = (float)Math.sin(var7);
-                  var3.addVertex(var4, 0.0F, var5);
-                  var3.addVertex(var4, 1.0F, var5);
-                  var3.addVertex(var9, 1.0F, var10);
-                  var3.addVertex(var4, 0.0F, var5);
-                  var3.addVertex(var9, 1.0F, var10);
-                  var3.addVertex(var9, 0.0F, var10);
-                  var4 = var9;
-                  var5 = var10;
-               }
-
-               Throwable var31 = null;
-               Object var32 = null;
-
-               try {
-                  MeshData var8 = var3.buildOrThrow();
-
-                  try {
-                     mesh = CelestialMesh.upload(DefaultVertexFormat.POSITION, var8.vertexBuffer());
-                  } finally {
-                     if (var8 != null) {
-                        var8.close();
-                     }
-                  }
-               } catch (Throwable var28) {
-                  if (var31 == null) {
-                     var31 = var28;
-                  } else if (var31 != var28) {
-                     var31.addSuppressed(var28);
-                  }
-
-                  throw var31;
-               }
+               mesh = CelestialMesh.upload(DefaultVertexFormat.POSITION, meshData.vertexBuffer());
             } finally {
-               if (var2 != null) {
-                  var2.close();
-               }
+               meshData.close();
             }
-         } catch (Throwable var30) {
-            if (var0 == null) {
-               var0 = var30;
-            } else if (var0 != var30) {
-               var0.addSuppressed(var30);
-            }
-
-            throw var0;
+         } finally {
+            buffer.close();
          }
       }
    }
