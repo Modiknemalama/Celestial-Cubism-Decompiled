@@ -25,45 +25,49 @@ import org.slf4j.LoggerFactory;
 record PlanetMapCache(Path file, String identity) {
    private static final int FORMAT = 1;
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   static @Nullable PlanetMapCache forWorld(ServerLevel var0, SeamLayout var1) {
-      MinecraftServer var2 = var0.getServer();
-      Path var3 = var2.getWorldPath(LevelResource.DATAPACK_DIR);
-      if (Files.isDirectory(var3)) {
-         try {
-            Throwable var4 = null;
-            Object var5 = null;
-
-            try {
-               label133: {
-                  Stream var6 = Files.list(var3);
-
-                  try {
-                     if (!var6.findAny().isPresent()) {
-                        break label133;
-                     }
-                  } finally {
-                     if (var6 != null) {
-                        var6.close();
-                     }
-                  }
-
-                  return null;
-               }
-            } catch (Throwable var18) {
-               if (var4 == null) {
-                  var4 = var18;
-               } else if (var4 != var18) {
-                  var4.addSuppressed(var18);
-               }
-
-               throw var4;
+   static @Nullable PlanetMapCache forWorld(ServerLevel level, SeamLayout layout) {
+      MinecraftServer server = level.getServer();
+      Path datapacks = server.getWorldPath(LevelResource.DATAPACK_DIR);
+      if (Files.isDirectory(datapacks)) {
+         try (Stream<Path> entries = Files.list(datapacks)) {
+            if (entries.findAny().isPresent()) {
+               return null;
             }
-         } catch (IOException var19) {
+         } catch (IOException exception) {
             return null;
          }
       }
+
+      String mods = ModList.get()
+         .getMods()
+         .stream()
+         .map(mod -> mod.getModId() + "=" + mod.getVersion())
+         .sorted()
+         .collect(Collectors.joining(","));
+      String packs = String.join(",", server.getPackRepository().getSelectedIds());
+      CelestialWorlds.Definition definition = layout.celestialDefinition();
+      CubeSettings settings = CubeSettings.of(level.getChunkSource().getGenerator());
+      String encodedSettings = settings == null
+         ? ""
+         : ((JsonElement)CubeSettings.CODEC.encodeStart(JsonOps.INSTANCE, settings).getOrThrow()).toString();
+      if (definition != null && definition.custom() != null) {
+         encodedSettings += PlanetDefinition.CODEC.encodeStart(JsonOps.INSTANCE, definition.custom()).getOrThrow().toString();
+      }
+
+      String identity = server.getServerVersion()
+         + "|" + mods
+         + "|" + packs
+         + "|" + level.getSeed()
+         + "|" + layout.gridId()
+         + "|" + layout.offsetX(0)
+         + "|" + layout.radius
+         + "|" + layout.edgeRounding()
+         + "|" + encodedSettings;
+      Path file = server.getWorldPath(LevelResource.ROOT)
+         .resolve("cubism-planet-maps")
+         .resolve(layout.offsetX(0) + ".bin");
+      return new PlanetMapCache(file, identity);
+   }
 
       String var20 = ModList.get()
          .getMods()
@@ -100,96 +104,48 @@ record PlanetMapCache(Path file, String identity) {
       return new PlanetMapCache(var10, var9);
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    byte @Nullable [] read() {
       if (!Files.isRegularFile(this.file)) {
          return null;
       }
 
-      try {
-         Throwable var1 = null;
-         Object var2 = null;
-
-         try {
-            DataInputStream var3 = new DataInputStream(Files.newInputStream(this.file));
-
-            byte[] var10000;
-            try {
-               if (var3.readInt() != 1 || !Objects.equals(var3.readUTF(), this.identity)) {
-                  return null;
-               }
-
-               byte[] var4 = var3.readNBytes(PlanetMap.MAP_BYTES);
-               var10000 = var4.length == PlanetMap.MAP_BYTES && var3.read() == -1 ? var4 : null;
-            } finally {
-               if (var3 != null) {
-                  var3.close();
-               }
-            }
-
-            return var10000;
-         } catch (Throwable var12) {
-            if (var1 == null) {
-               var1 = var12;
-            } else if (var1 != var12) {
-               var1.addSuppressed(var12);
-            }
-
-            throw var1;
+      try (DataInputStream input = new DataInputStream(Files.newInputStream(this.file))) {
+         if (input.readInt() != FORMAT || !Objects.equals(input.readUTF(), this.identity)) {
+            return null;
          }
-      } catch (IOException var13) {
+
+         byte[] data = input.readNBytes(PlanetMap.MAP_BYTES);
+         return data.length == PlanetMap.MAP_BYTES && input.read() == -1 ? data : null;
+      } catch (IOException exception) {
          return null;
       }
    }
-
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   void save(byte[] var1) {
-      Path var2 = null;
-
+   void save(byte[] data) {
+      Path temporary = null;
       try {
          Files.createDirectories(this.file.getParent());
-         var2 = Files.createTempFile(this.file.getParent(), "planet-", ".tmp");
-         Throwable var3 = null;
-         Object var4 = null;
-
-         try {
-            DataOutputStream var5 = new DataOutputStream(Files.newOutputStream(var2));
-
-            try {
-               var5.writeInt(1);
-               var5.writeUTF(this.identity);
-               var5.write(var1);
-            } finally {
-               if (var5 != null) {
-                  var5.close();
-               }
-            }
-         } catch (Throwable var30) {
-            if (var3 == null) {
-               var3 = var30;
-            } else if (var3 != var30) {
-               var3.addSuppressed(var30);
-            }
-
-            throw var3;
+         temporary = Files.createTempFile(this.file.getParent(), "planet-", ".tmp");
+         try (DataOutputStream output = new DataOutputStream(Files.newOutputStream(temporary))) {
+            output.writeInt(FORMAT);
+            output.writeUTF(this.identity);
+            output.write(data);
          }
 
          try {
-            Files.move(var2, this.file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-         } catch (AtomicMoveNotSupportedException var28) {
-            Files.move(var2, this.file, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(temporary, this.file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+         } catch (AtomicMoveNotSupportedException exception) {
+            Files.move(temporary, this.file, StandardCopyOption.REPLACE_EXISTING);
          }
-      } catch (IOException var31) {
-         LoggerFactory.getLogger("cubism").debug("Could not cache orbital map {}", this.file, var31);
+      } catch (IOException exception) {
+         LoggerFactory.getLogger("cubism").debug("Could not cache orbital map {}", this.file, exception);
       } finally {
-         if (var2 != null) {
+         if (temporary != null) {
             try {
-               Files.deleteIfExists(var2);
-            } catch (IOException var27) {
+               Files.deleteIfExists(temporary);
+            } catch (IOException ignored) {
             }
          }
       }
    }
+
 }
