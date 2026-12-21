@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 public final class CubismExtended implements CelestialExtension {
    private static final int EARTH_YEAR = 2400000;
@@ -30,11 +31,9 @@ public final class CubismExtended implements CelestialExtension {
    public static void register(IEventBus var0) {
       PlanetMaterials.register(var0);
       TerminusTerrain.register(var0);
-      var0.addListener(
-         var0x -> var0x.register(
-            Registries.BIOME_SOURCE, var0xx -> var0xx.register(ResourceLocation.fromNamespaceAndPath("cubism", "lunar_surface"), LunarBiomeSource.CODEC)
-         )
-      );
+      var0.addListener((RegisterEvent var0x) -> var0x.register(
+         Registries.BIOME_SOURCE, var0xx -> var0xx.register(ResourceLocation.fromNamespaceAndPath("cubism", "lunar_surface"), LunarBiomeSource.CODEC)
+      ));
       MoonOrbit.register();
       PlanetTeleport.register();
       EndPlanet.register();
