@@ -32,7 +32,7 @@ public final class WholeRooms {
    }
 
    public static StructureStart offEdge(SeamLayout var0, StructureStart var1) {
-      List var2 = var1.getPieces();
+      List<StructurePiece> var2 = var1.getPieces();
       if (var2.isEmpty()) {
          return var1;
       }
