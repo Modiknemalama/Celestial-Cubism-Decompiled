@@ -1,0 +1,64 @@
+name: Procyon decompiler comparison
+
+on:
+  push:
+    branches:
+      - restore/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download and verify Procyon 0.6.0
+        shell: bash
+        run: |
+          curl -fL --retry 3 \
+            https://github.com/mstrobel/procyon/releases/download/v0.6.0/procyon-decompiler-0.6.0.jar \
+            -o /tmp/procyon.jar
+          echo "821da96012fc69244fa1ea298c90455ee4e021434bc796d3b9546ab24601b779  /tmp/procyon.jar" | sha256sum --check -
+
+      - name: Decompile original JAR with Procyon
+        shell: bash
+        run: |
+          mkdir -p procyon-source
+          java -Xmx4G -jar /tmp/procyon.jar \
+            original/celestial-cubism-0.4.12-3-alpha-neoforge.jar \
+            -o procyon-source
+          echo "Procyon Java files: $(find procyon-source -type f -name '*.java' | wc -l)"
+          find procyon-source -type f -name '*.java' | sort | head -30
+
+      - name: Compile Procyon output
+        id: compile
+        continue-on-error: true
+        run: ./gradlew --no-daemon clean compileJava -PcfrSourceDir=procyon-source
+
+      - name: Upload Procyon source for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: procyon-decompiled-sources
+          path: procyon-source
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Report Procyon compile result
+        if: always()
+        shell: bash
+        run: |
+          echo "Procyon compile step outcome: ${{ steps.compile.outcome }}"
+          if [ "${{ steps.compile.outcome }}" != "success" ]; then
+            echo "Inspect the compile log and uploaded Procyon source artifact for the next recovery pass."
+          fi

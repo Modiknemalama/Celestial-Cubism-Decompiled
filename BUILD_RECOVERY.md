@@ -30,20 +30,15 @@ NeoForge 20.2.84 and newer include MixinExtras. The original client Mixin config
 
 The original `neoforge.mods.toml` declares `cubism.mixins.json` and `cubism.client.mixins.json`; both are preserved. The original access transformer is passed to ModDevGradle from `src/main/resources/META-INF/accesstransformer.cfg`.
 
-## Decompiler comparison and selected strategy
+## Decompiler comparison and current findings
 
-The initial Vineflower-backed build configured NeoForge successfully but exposed widespread Java reconstruction errors: missing generic types in collection/codec lambdas, event parameters erased to `Event`, synthetic accessor references, malformed record reconstruction and inner-class casts.
+The initial Vineflower-backed build configured NeoForge successfully but exposed widespread Java reconstruction errors, including lost collection/codec generic types, erased event parameter types, synthetic accessor references and malformed inner-class reconstruction.
 
-CFR 0.152 restored the bulk of the type and generic structure. Its first compile exposed a smaller set of control-flow/resource-cleanup failures concentrated in eight files. The deterministic script `tools/prepare_cfr_sources.py` therefore:
+CFR 0.152 recovered most control-flow and type structure better in several files, but once its initial syntax errors were repaired, its compiler run exposed another set of errors involving generic codec inference, type-use annotations on nested types and raw collection/event types. The CFR-first hybrid has therefore **not** been promoted to `src/main/java/`.
 
-1. starts from a fresh CFR decompilation of the original JAR;
-2. overlays selected structured Vineflower files for methods/files where CFR emitted malformed control flow;
-3. restores the structured `GravityHud.tick` and `PlanetMap` implementations with targeted type repair;
-4. repairs the `VanillaHeights`, `SeamTerrainRenderer` and `CubeSky` methods that CFR could not reconstruct cleanly.
+A third independent diagnostic uses Procyon 0.6.0. Its release notes document fixes for catch/lambda variable reconstruction and support for newer Java constructs including switch expressions and records. Its output is compared against the same NeoForge 21.1.268 compile classpath.
 
-The script writes only to the temporary `cfr-source/` directory. It never edits `decompiled/` or the original archive.
-
-The CFR workflow builds the temporary hybrid source tree, stages it into `src/main/java/`, performs a second ordinary `clean build`, and commits the recovered sources only if both builds succeed.
+The next source-selection pass should choose the best decompiler output per file, rather than assuming a single decompiler is best for every class. No decompiler experiment writes into `decompiled/` or changes the original JAR.
 
 ## Verification levels
 
