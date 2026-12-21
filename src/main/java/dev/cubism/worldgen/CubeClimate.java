@@ -41,7 +41,7 @@ public final class CubeClimate {
       this.poles = var3.climate() == CubeSettings.ClimateMode.POLES;
       this.flat = var3.flat().isPresent();
 
-      for (Pair var4 : var1.values()) {
+      for (Pair<ParameterPoint, Holder<Biome>> var4 : var1.values()) {
          CubeClimate.Water var6 = CubeClimate.Water.of((Holder<Biome>)var4.getSecond());
          if (var6 != null) {
             this.water.put((Holder<Biome>)var4.getSecond(), var6);
@@ -52,7 +52,7 @@ public final class CubeClimate {
       this.faces = new CubeClimate.FaceRule[SeamLayout.FACES.length];
 
       for (int var7 = 0; var7 < SeamLayout.FACES.length; var7++) {
-         List var8 = var3.faceBiomes().get(SeamLayout.FACES[var7]);
+         List<ResourceKey<Biome>> var8 = var3.faceBiomes().get(SeamLayout.FACES[var7]);
          if (var8 != null && !var8.isEmpty()) {
             this.faces[var7] = this.rule(Set.copyOf(var8));
          }
@@ -66,10 +66,10 @@ public final class CubeClimate {
    }
 
    public static Set<Holder<Biome>> caveBiomes(ParameterList<Holder<Biome>> var0) {
-      HashSet var1 = new HashSet();
-      HashSet var2 = new HashSet();
+      HashSet<Holder<Biome>> var1 = new HashSet<>();
+      HashSet<Holder<Biome>> var2 = new HashSet<>();
 
-      for (Pair var3 : var0.values()) {
+      for (Pair<ParameterPoint, Holder<Biome>> var3 : var0.values()) {
          (isSurface((ParameterPoint)var3.getFirst()) ? var1 : var2).add((Holder)var3.getSecond());
       }
 
@@ -121,13 +121,13 @@ public final class CubeClimate {
    }
 
    private CubeClimate.FaceRule rule(Set<ResourceKey<Biome>> var1) {
-      ArrayList var2 = new ArrayList();
-      ArrayList var3 = new ArrayList();
+      ArrayList<Pair<ParameterPoint, Holder<Biome>>> var2 = new ArrayList<>();
+      ArrayList<Pair<ParameterPoint, Holder<Biome>>> var3 = new ArrayList<>();
       long var4 = Long.MAX_VALUE;
       long var6 = Long.MIN_VALUE;
 
-      for (Pair var8 : this.all.values()) {
-         Holder var10 = (Holder)var8.getSecond();
+      for (Pair<ParameterPoint, Holder<Biome>> var8 : this.all.values()) {
+         Holder<Biome> var10 = var8.getSecond();
          if (!var10.unwrapKey().filter(var1::contains).isEmpty() && !this.caves.contains(var10)) {
             if (this.water.containsKey(var10)) {
                var3.add(var8);
@@ -139,36 +139,36 @@ public final class CubeClimate {
          }
       }
 
-      EnumMap var15 = new EnumMap<>(CubeClimate.Water.class);
-      HashSet var16 = new HashSet();
+      EnumMap<CubeClimate.Water, ParameterList<Holder<Biome>>> var15 = new EnumMap<>(CubeClimate.Water.class);
+      HashSet<Holder<Biome>> var16 = new HashSet<>();
       CubeClimate.Water[] var13;
       int var12 = (var13 = CubeClimate.Water.values()).length;
 
       for (int var11 = 0; var11 < var12; var11++) {
          CubeClimate.Water var17 = var13[var11];
-         List var14 = this.ofKind(var3, var17);
+         List<Pair<ParameterPoint, Holder<Biome>>> var14 = this.ofKind(var3, var17);
          if (var14.isEmpty() && !var2.isEmpty()) {
             var14 = this.suited(var17, var4, var6);
          }
 
          if (!var14.isEmpty()) {
             var15.put(var17, new ParameterList(var14));
-            var14.forEach(var1x -> var16.add((Holder)var1x.getSecond()));
+            var14.forEach(var1x -> var16.add(var1x.getSecond()));
          }
       }
 
-      HashSet var18 = new HashSet();
-      var2.forEach(var1x -> var18.add((Holder)var1x.getSecond()));
-      ArrayList var19 = new ArrayList(var2);
+      HashSet<Holder<Biome>> var18 = new HashSet<>();
+      var2.forEach(var1x -> var18.add(var1x.getSecond()));
+      ArrayList<Pair<ParameterPoint, Holder<Biome>>> var19 = new ArrayList<>(var2);
       var19.addAll(var3);
       return new CubeClimate.FaceRule(var18, var2.isEmpty() ? null : new ParameterList(var2), var16, var15, var19.isEmpty() ? null : new ParameterList(var19));
    }
 
    private List<Pair<ParameterPoint, Holder<Biome>>> suited(CubeClimate.Water var1, long var2, long var4) {
-      List var6 = this.ofKind(this.all.values(), var1);
+      List<Pair<ParameterPoint, Holder<Biome>>> var6 = this.ofKind(this.all.values(), var1);
       long var7 = Long.MAX_VALUE;
 
-      for (Pair var9 : var6) {
+      for (Pair<ParameterPoint, Holder<Biome>> var9 : var6) {
          var7 = Math.min(var7, gap(((ParameterPoint)var9.getFirst()).temperature(), var2, var4));
       }
 
