@@ -67,16 +67,16 @@ public final class CelestialWorlds {
          String name, int radius, int rounding, int storageX, String biomeName, boolean atmosphere, Vec3 direction, double distanceScale, int orbitalPeriod
       ) {
          this(
-            namex,
-            radiusx,
-            roundingx,
-            storageXx,
-            biomeNamex,
-            atmospherex,
-            directionx,
-            distanceScalex,
-            orbitalPeriodx,
-            ResourceLocation.fromNamespaceAndPath("cubism", namex),
+            name,
+            radius,
+            rounding,
+            storageX,
+            biomeName,
+            atmosphere,
+            direction,
+            distanceScale,
+            orbitalPeriod,
+            ResourceLocation.fromNamespaceAndPath("cubism", name),
             null
          );
       }
