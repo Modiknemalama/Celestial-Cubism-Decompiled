@@ -103,101 +103,62 @@ public final class EndPillarRenderer {
       MESHES.clear();
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   private static EndPillarRenderer.Mesh build(EndPillarGrids.Material var0) {
-      Throwable var1 = null;
-      Object var2 = null;
-
+   private static EndPillarRenderer.Mesh build(EndPillarGrids.Material material) {
+      ByteBufferBuilder buffer = new ByteBufferBuilder(1048576);
       try {
-         ByteBufferBuilder var3 = new ByteBufferBuilder(1048576);
+         BufferBuilder builder = new BufferBuilder(buffer, Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+         for (EndPillarGrids.Grid grid : EndPillarGrids.GRIDS) {
+            for (EndPillarGrids.Pillar pillar : grid.pillars()) {
+               HashSet<BlockPos> obsidianCentres = new HashSet<>();
+               if (material == EndPillarGrids.Material.OBSIDIAN) {
+                  for (EndPillarGrids.Piece piece : pillar.pieces()) {
+                     if (piece.material() == EndPillarGrids.Material.OBSIDIAN) {
+                        obsidianCentres.add(BlockPos.containing(piece.bounds().getCenter()));
+                     }
+                  }
+               }
 
-         EndPillarRenderer.Mesh var10000;
+               for (EndPillarGrids.Piece piece : pillar.pieces()) {
+                  if (piece.material() == material) {
+                     byte sideMask = 0;
+                     if (material == EndPillarGrids.Material.OBSIDIAN) {
+                        BlockPos centre = BlockPos.containing(piece.bounds().getCenter());
+                        if (obsidianCentres.contains(centre.west())) {
+                           sideMask |= 1;
+                        }
+                        if (obsidianCentres.contains(centre.east())) {
+                           sideMask |= 2;
+                        }
+                        if (obsidianCentres.contains(centre.north())) {
+                           sideMask |= 16;
+                        }
+                        if (obsidianCentres.contains(centre.south())) {
+                           sideMask |= 32;
+                        }
+                     }
+
+                     box(builder, piece.bounds().move(pillar.centre()), sideMask);
+                  }
+               }
+            }
+         }
+
+         MeshData meshData = builder.buildOrThrow();
          try {
-            BufferBuilder var4 = new BufferBuilder(var3, Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
-
-            for (EndPillarGrids.Grid var5 : EndPillarGrids.GRIDS) {
-               for (EndPillarGrids.Pillar var7 : var5.pillars()) {
-                  HashSet var9 = new HashSet();
-                  if (var0 == EndPillarGrids.Material.OBSIDIAN) {
-                     for (EndPillarGrids.Piece var10 : var7.pieces()) {
-                        if (var10.material() == EndPillarGrids.Material.OBSIDIAN) {
-                           var9.add(BlockPos.containing(var10.bounds().getCenter()));
-                        }
-                     }
-                  }
-
-                  for (EndPillarGrids.Piece var39 : var7.pieces()) {
-                     if (var39.material() == var0) {
-                        byte var12 = 0;
-                        if (var0 == EndPillarGrids.Material.OBSIDIAN) {
-                           BlockPos var13 = BlockPos.containing(var39.bounds().getCenter());
-                           if (var9.contains(var13.west())) {
-                              var12 |= 1;
-                           }
-
-                           if (var9.contains(var13.east())) {
-                              var12 |= 2;
-                           }
-
-                           if (var9.contains(var13.north())) {
-                              var12 |= 16;
-                           }
-
-                           if (var9.contains(var13.south())) {
-                              var12 |= 32;
-                           }
-                        }
-
-                        box(var4, var39.bounds().move(var7.centre()), var12);
-                     }
-                  }
-               }
-            }
-
-            Throwable var34 = null;
-            Object var35 = null;
-
-            try {
-               MeshData var36 = var4.buildOrThrow();
-
-               try {
-                  String var37 = var0.name().toLowerCase(Locale.ROOT);
-                  AbstractTexture var38 = Minecraft.getInstance()
-                     .getTextureManager()
-                     .getTexture(ResourceLocation.withDefaultNamespace("textures/block/" + var37 + ".png"));
-                  var10000 = new EndPillarRenderer.Mesh(
-                     var38, CelestialMesh.upload(DefaultVertexFormat.POSITION_TEX_COLOR, var36.vertexBuffer()), var36.drawState().vertexCount()
-                  );
-               } finally {
-                  if (var36 != null) {
-                     var36.close();
-                  }
-               }
-            } catch (Throwable var31) {
-               if (var34 == null) {
-                  var34 = var31;
-               } else if (var34 != var31) {
-                  var34.addSuppressed(var31);
-               }
-
-               throw var34;
-            }
+            String textureName = material.name().toLowerCase(Locale.ROOT);
+            AbstractTexture texture = Minecraft.getInstance()
+               .getTextureManager()
+               .getTexture(ResourceLocation.withDefaultNamespace("textures/block/" + textureName + ".png"));
+            return new EndPillarRenderer.Mesh(
+               texture,
+               CelestialMesh.upload(DefaultVertexFormat.POSITION_TEX_COLOR, meshData.vertexBuffer()),
+               meshData.drawState().vertexCount()
+            );
          } finally {
-            if (var3 != null) {
-               var3.close();
-            }
+            meshData.close();
          }
-
-         return var10000;
-      } catch (Throwable var33) {
-         if (var1 == null) {
-            var1 = var33;
-         } else if (var1 != var33) {
-            var1.addSuppressed(var33);
-         }
-
-         throw var1;
+      } finally {
+         buffer.close();
       }
    }
 
