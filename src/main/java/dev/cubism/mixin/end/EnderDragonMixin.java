@@ -42,7 +42,7 @@ public abstract class EnderDragonMixin {
    @Inject(method = "aiStep", at = @At("HEAD"))
    private void cubism$restoreFightOrigin(CallbackInfo var1) {
       this.cubism$orbitTarget = null;
-      EnderDragon var2 = (EnderDragon)this;
+      EnderDragon var2 = (EnderDragon)(Object)this;
       Level var4;
       if (this.fightOrigin.equals(BlockPos.ZERO) && (var4 = var2.level()) instanceof ServerLevel) {
          ServerLevel var3 = (ServerLevel)var4;
@@ -82,7 +82,7 @@ public abstract class EnderDragonMixin {
       )
    )
    private Vec3 cubism$orbitBothHemispheres(DragonPhaseInstance var1, Operation<Vec3> var2) {
-      EnderDragon var3 = (EnderDragon)this;
+      EnderDragon var3 = (EnderDragon)(Object)this;
       Level var5;
       if (var1.getPhase() == EnderDragonPhase.HOLDING_PATTERN && (var5 = var3.level()) instanceof ServerLevel) {
          ServerLevel var4 = (ServerLevel)var5;
@@ -128,7 +128,7 @@ public abstract class EnderDragonMixin {
 
    @WrapOperation(method = "tickPart", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/boss/EnderDragonPart;setPos(DDD)V"))
    private void cubism$keepHitboxesWithDragon(EnderDragonPart var1, double var2, double var4, double var6, Operation<Void> var8) {
-      EnderDragon var9 = (EnderDragon)this;
+      EnderDragon var9 = (EnderDragon)(Object)this;
       SeamLayout var10 = EndDragonOrientation.planet(var9);
       if (var10 != null) {
          Quaternionf var11 = EndDragonOrientation.attitude(
