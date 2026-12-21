@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 public final class MoonOrbit extends SavedData {
    public static final double MAX_SPEED = 16.0;
    private static final String DATA_NAME = "cubism_moon_orbit";
-   private static final Factory<MoonOrbit> FACTORY = new Factory(
+   private static final Factory<MoonOrbit> FACTORY = new Factory<>(
       () -> new MoonOrbit(MoonOrbit.Clock.DEFAULT),
       (var0, var1) -> new MoonOrbit(
          new MoonOrbit.Clock(
