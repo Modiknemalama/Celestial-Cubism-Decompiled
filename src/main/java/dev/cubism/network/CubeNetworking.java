@@ -37,6 +37,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -112,7 +115,7 @@ public final class CubeNetworking {
 
    public static void register(IEventBus var0) {
       var0.addListener(
-         var0x -> {
+         (RegisterPayloadHandlersEvent var0x) -> {
             PayloadRegistrar var1 = var0x.registrar("1");
             var1.playToServer(
                CubeNetworking.ItemEyePayload.TYPE,
@@ -139,7 +142,7 @@ public final class CubeNetworking {
          }
       );
       NeoForge.EVENT_BUS.addListener(var0x -> PlanetMap.clear());
-      NeoForge.EVENT_BUS.addListener(var0x -> {
+      NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post var0x) -> {
          Level var2;
          if ((var2 = var0x.getLevel()) instanceof ServerLevel) {
             ServerLevel var1 = (ServerLevel)var2;
@@ -159,7 +162,7 @@ public final class CubeNetworking {
       });
       NeoForge.EVENT_BUS
          .addListener(
-            var0x -> {
+            (PlayerEvent.PlayerLoggedInEvent var0x) -> {
                Player var2;
                if ((var2 = var0x.getEntity()) instanceof ServerPlayer) {
                   ServerPlayer var1 = (ServerPlayer)var2;
