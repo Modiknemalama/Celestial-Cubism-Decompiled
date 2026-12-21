@@ -52,7 +52,7 @@ public abstract class StructureMixin {
       int var9 = cubism$stepInside(var7.minZ(), var7.maxZ(), var0.radius);
       if (Math.abs(var8) <= 16 && Math.abs(var9) <= 16) {
          int var10 = 0;
-         Optional var11 = var2 instanceof JigsawStructureAccessor var12 ? var12.cubism$projectStartToHeightmap() : Optional.empty();
+         Optional<Types> var11 = var2 instanceof JigsawStructureAccessor var12 ? var12.cubism$projectStartToHeightmap() : Optional.empty();
          if (var11.isPresent()) {
             BoundingBox var13 = ((StructurePiece)var3.getPieces().getFirst()).getBoundingBox();
             int var14 = (var13.minX() + var13.maxX()) / 2;
@@ -62,7 +62,7 @@ public abstract class StructureMixin {
          }
 
          int var16 = var10;
-         List var17 = var3.getPieces();
+         List<StructurePiece> var17 = var3.getPieces();
          var17.forEach(var3x -> var3x.move(var8, var16, var9));
          return new StructureStart(var2, var3.getChunkPos(), var3.getReferences(), new PiecesContainer(var17));
       } else {
