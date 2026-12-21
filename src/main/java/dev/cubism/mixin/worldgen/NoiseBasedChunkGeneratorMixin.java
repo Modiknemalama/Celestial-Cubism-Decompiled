@@ -144,7 +144,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
       NoiseSettings var2 = this.cubism$column;
       if (var2 == null) {
          CubeSettings var3 = this.cubism$settings;
-         int var4 = var3 != null && ((NoiseBasedChunkGenerator)this).generatorSettings().is(CubismMod.SEAM_SETTINGS)
+         int var4 = var3 != null && ((NoiseBasedChunkGenerator)(Object)this).generatorSettings().is(CubismMod.SEAM_SETTINGS)
             ? Math.min(var1.minY(), var3.columnMinY())
             : var1.minY();
          var2 = var4 == var1.minY()
@@ -171,7 +171,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
       Supplier var2 = this.globalFluidPicker;
       this.globalFluidPicker = Suppliers.memoize(() -> {
          FluidPicker var2x = (FluidPicker)var2.get();
-         NoiseBasedChunkGenerator var3 = (NoiseBasedChunkGenerator)this;
+         NoiseBasedChunkGenerator var3 = (NoiseBasedChunkGenerator)(Object)this;
          SeamLayout var4 = SeamLayout.of(var3);
          if (var4 == null) {
             return var2x;
@@ -258,7 +258,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
          int var4 = var1.blockX();
          int var5 = var1.blockY();
          int var6 = var1.blockZ();
-         NoiseBasedChunkGenerator var7 = (NoiseBasedChunkGenerator)this;
+         NoiseBasedChunkGenerator var7 = (NoiseBasedChunkGenerator)(Object)this;
          SeamLayout var8 = SeamLayout.of(var7);
          if (var8 == null) {
             return var3;
@@ -294,7 +294,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
       )
    )
    private @Nullable BlockState cubism$airOutsideWedge(NoiseChunk var1, Operation<BlockState> var2) {
-      SeamLayout var3 = SeamLayout.of((NoiseBasedChunkGenerator)this);
+      SeamLayout var3 = SeamLayout.of((NoiseBasedChunkGenerator)(Object)this);
       return var3 != null && !var3.insideWedge(var1.blockX(), var1.blockY(), var1.blockZ())
          ? Blocks.AIR.defaultBlockState()
          : (BlockState)var2.call(new Object[]{var1});
@@ -310,7 +310,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
       @Nullable Predicate<BlockState> var6,
       Operation<OptionalInt> var7
    ) {
-      SeamLayout var8 = SeamLayout.of((NoiseBasedChunkGenerator)this);
+      SeamLayout var8 = SeamLayout.of((NoiseBasedChunkGenerator)(Object)this);
       if (var8 != null) {
          SeamFold.Fold var9 = var8.foldOfColumn(var3, var4);
          if (var9 != null) {
@@ -325,7 +325,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
    private void cubism$voidInEmptyChunks(
       RandomState var1, Blender var2, StructureManager var3, ChunkAccess var4, CallbackInfoReturnable<CompletableFuture<ChunkAccess>> var5
    ) {
-      SeamLayout var6 = SeamLayout.of((ChunkGenerator)this);
+      SeamLayout var6 = SeamLayout.of((ChunkGenerator)(Object)this);
       if (var6 != null) {
          int var7 = var4.getPos().getMiddleBlockX();
          int var8 = var4.getPos().getMiddleBlockZ();
@@ -347,7 +347,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
    private void cubism$noTerrainInEmptyChunks(
       Blender var1, RandomState var2, StructureManager var3, ChunkAccess var4, CallbackInfoReturnable<CompletableFuture<ChunkAccess>> var5
    ) {
-      SeamLayout var6 = SeamLayout.of((NoiseBasedChunkGenerator)this);
+      SeamLayout var6 = SeamLayout.of((NoiseBasedChunkGenerator)(Object)this);
       if (var6 != null) {
          int var7 = var4.getPos().getMiddleBlockX();
          int var8 = var4.getPos().getMiddleBlockZ();
@@ -383,7 +383,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
 
    @Inject(method = "spawnOriginalMobs", at = @At("HEAD"), cancellable = true)
    private void cubism$noMobsInEmptyChunks(WorldGenRegion var1, CallbackInfo var2) {
-      SeamLayout var3 = SeamLayout.of((NoiseBasedChunkGenerator)this);
+      SeamLayout var3 = SeamLayout.of((NoiseBasedChunkGenerator)(Object)this);
       if (var3 != null && (var3.emptyChunk(var1.getCenter()) || var3.gridAt(var1.getCenter().getMiddleBlockX(), var1.getCenter().getMiddleBlockZ()) != var3)) {
          var2.cancel();
       }
@@ -391,7 +391,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
 
    @ModifyReturnValue(method = "fillFromNoise", at = @At("RETURN"))
    private CompletableFuture<ChunkAccess> cubism$clearOutsideWedge(CompletableFuture<ChunkAccess> var1) {
-      SeamLayout var2 = SeamLayout.of((NoiseBasedChunkGenerator)this);
+      SeamLayout var2 = SeamLayout.of((NoiseBasedChunkGenerator)(Object)this);
       return var2 == null ? var1 : var1.thenApply(var1x -> {
          SeamLayout var2x = var2.gridAt(var1x.getPos().getMiddleBlockX(), var1x.getPos().getMiddleBlockZ());
          if (var2x.flat() != null) {
@@ -416,7 +416,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
       cancellable = true
    )
    private void cubism$surfaceForGrid(WorldGenRegion var1, StructureManager var2, RandomState var3, ChunkAccess var4, CallbackInfo var5) {
-      SeamLayout var6 = SeamLayout.of((NoiseBasedChunkGenerator)this);
+      SeamLayout var6 = SeamLayout.of((NoiseBasedChunkGenerator)(Object)this);
       if (var6 != null) {
          ChunkPos var7 = var4.getPos();
          SeamLayout var8 = var6.gridAt(var7.getMiddleBlockX(), var7.getMiddleBlockZ());
@@ -436,7 +436,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
    private void cubism$carversForGrid(
       WorldGenRegion var1, long var2, RandomState var4, BiomeManager var5, StructureManager var6, ChunkAccess var7, Carving var8, CallbackInfo var9
    ) {
-      SeamLayout var10 = SeamLayout.of((NoiseBasedChunkGenerator)this);
+      SeamLayout var10 = SeamLayout.of((NoiseBasedChunkGenerator)(Object)this);
       if (var10 != null) {
          ChunkPos var11 = var7.getPos();
          SeamLayout var12 = var10.gridAt(var11.getMiddleBlockX(), var11.getMiddleBlockZ());
