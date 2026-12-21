@@ -143,6 +143,6 @@ public final class SeamStates {
    }
 
    private static <T extends Comparable<T>> BlockState with(BlockState var0, Property<T> var1, Object var2) {
-      return (BlockState)var0.setValue(var1, (Comparable)var1.getValueClass().cast(var2));
+      return var0.setValue(var1, var1.getValueClass().cast(var2));
    }
 }
