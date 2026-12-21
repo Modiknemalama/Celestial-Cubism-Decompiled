@@ -24,3 +24,17 @@ A successful run proves source compilation and packaging only. Runtime launch, M
 - Keep `original/` and `original-unpacked/` unchanged.
 - Keep `decompiled/` as the raw Vineflower baseline.
 - Continue to use the public [CoolpickB/Cubism](https://github.com/CoolpickB/Cubism) source as a method-level reference only; its current branch targets Minecraft 26.x / Java 25.
+
+
+## Second recovery batch
+
+The current working source tree received another compile-oriented repair batch:
+
+- Restored generic element types in `CubeStructureMap`, `StructureMargins`, `SeamCrossing`, `CelestialTravel`, `PlanetCatalog`, `CubeSky`, and `CoreCavern`.
+- Restored `Stream<Path>` in structure verification and `LongSet` for the working chunk set in seam tracking.
+- Restored the generic `Property<T>` value path in `SeamStates`.
+- Typed NeoForge listeners against their concrete 1.21.1 event classes in registration, creative-tab, shader/color, command, world-tick, chunk-load, and server-start handlers.
+- Corrected target-object casts for Mixin classes through `Object`, where the decompiler had emitted source-level casts that Java rejects before Mixin transforms the target class.
+- Restored Celestial-only source constructs that Vineflower emitted incorrectly, including the `CelestialWorlds.Definition` constructor parameters, `PlanetDefinition.Rings` codec type, and concrete planet-resource types.
+
+These edits are limited to source typing, event signatures, and decompiler reconstruction. The original JAR, extracted class files, raw Vineflower baseline, and game algorithms remain unchanged. The next dedicated validation run will determine which compiler errors remain.
