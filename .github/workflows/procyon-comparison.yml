@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: celest-cubism-source-recovery-${{ github.ref }}
+  group: celest-cubism-procyon-recovery-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
