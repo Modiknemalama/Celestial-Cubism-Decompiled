@@ -46,11 +46,13 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -90,10 +92,10 @@ public class CubismClient {
             EndPillarRenderer.draw(var0.getModelViewMatrix(), var0.getProjectionMatrix(), var1);
          }
       });
-      NeoForge.EVENT_BUS.addListener(var0 -> GravityHud.tick(Minecraft.getInstance()));
+      NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post var0) -> GravityHud.tick(Minecraft.getInstance()));
       NeoForge.EVENT_BUS
          .addListener(
-            (RegisterCommandsEvent var0) -> var0.getDispatcher()
+            (RegisterClientCommandsEvent var0) -> var0.getDispatcher()
                .register(
                   (LiteralArgumentBuilder)Commands.literal("cubetrace")
                      .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 600)).executes(var0x -> {
@@ -108,7 +110,7 @@ public class CubismClient {
       if (ClientConfig.debugCommands) {
          NeoForge.EVENT_BUS
             .addListener(
-               (RegisterCommandsEvent var0) -> var0.getDispatcher()
+               (RegisterClientCommandsEvent var0) -> var0.getDispatcher()
                   .register(
                      (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("cubevoxy")
                            .then(Commands.literal("hide").then(Commands.argument("mode", IntegerArgumentType.integer(0, 2)).executes(var0x -> {
@@ -123,13 +125,13 @@ public class CubismClient {
             );
       }
 
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut var0) -> {
          CubeFlight.clearGravityView();
          HollowGravity.clearClient();
          PlanetView.clear();
          EndPillarRenderer.close();
       });
-      NeoForge.EVENT_BUS.addListener((LevelEvent.Unload var0) -> {
+      NeoForge.EVENT_BUS.addListener((LevelEvent.Load var0) -> {
          LevelAccessor var2;
          if ((var2 = var0.getLevel()) instanceof ClientLevel) {
             ClientLevel var1 = (ClientLevel)var2;
@@ -141,7 +143,7 @@ public class CubismClient {
          }
       });
       if (!FMLEnvironment.production) {
-         NeoForge.EVENT_BUS.addListener(var0 -> {
+         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post var0) -> {
             Minecraft var1 = Minecraft.getInstance();
             File var2 = new File(var1.gameDirectory, "screenshot.request");
             if (var2.delete()) {
@@ -150,13 +152,13 @@ public class CubismClient {
          });
       }
 
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut var0) -> {
          LoadTrace.end("disconnected");
          SeamClient.layout = null;
          SeamLayout.setClient(null, null, Map.of());
          SeamTerrainRenderer.clear();
       });
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn var0) -> {
          SeamClient.layout = null;
          SeamLayout.setClient(null, null, Map.of());
          SeamTerrainRenderer.clear();
