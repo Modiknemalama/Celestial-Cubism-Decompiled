@@ -39,7 +39,7 @@ public abstract class BlockPlaceContextMixin {
 
    @ModifyReturnValue(method = "canPlace", at = @At("RETURN"))
    private boolean cubism$placeOnlyOnFaces(boolean var1) {
-      BlockPlaceContext var2 = (BlockPlaceContext)this;
+      BlockPlaceContext var2 = (BlockPlaceContext)(Object)this;
       BlockPos var3 = var2.getClickedPos();
       SeamLayout var4 = SeamLayout.at(var2.getLevel(), var3);
       return var1 && (var4 == null || var4.regionAt(var3.getX(), var3.getZ()) >= 0);
@@ -67,12 +67,12 @@ public abstract class BlockPlaceContextMixin {
          return var1;
       }
 
-      Vec3 var3 = SeamInteraction.rotate(var2, ((BlockPlaceContext)this).getPlayer().getViewVector(1.0F));
+      Vec3 var3 = SeamInteraction.rotate(var2, ((BlockPlaceContext)(Object)this).getPlayer().getViewVector(1.0F));
       return var3.y > 0.0 ? Direction.UP : Direction.DOWN;
    }
 
    private int @Nullable [] cubism$playerMotion() {
-      BlockPlaceContext var1 = (BlockPlaceContext)this;
+      BlockPlaceContext var1 = (BlockPlaceContext)(Object)this;
       Player var2 = var1.getPlayer();
       BlockPos var3 = var1.getClickedPos();
       SeamLayout var4 = SeamLayout.at(var1.getLevel(), var3);
