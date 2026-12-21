@@ -26,7 +26,7 @@ public final class CelestialTravel {
       if (var1 != null && var1.hasSpace()) {
          SeamLayout var2 = var1.systemRoot();
          double var3 = var0.getServer().overworld().getGameTime();
-         ArrayList var5 = new ArrayList();
+         ArrayList<CelestialTravel.Transfer> var5 = new ArrayList<>();
 
          for (Entity var6 : var0.getAllEntities()) {
             if (!var6.isPassenger() && var6.isAlive() && (!(var6 instanceof Player var8) || !var8.isSleeping())) {
