@@ -73,3 +73,14 @@ The latest build had one remaining compiler error in `worldgen/LunarSurface.java
 ## Sixth recovery batch
 
 The latest build reached a single remaining source file, `worldgen/structure/StructureVerifier.java`, where Vineflower emitted three invalid `throw Throwable` statements while reconstructing nested resource cleanup. The `templates(RegistryAccess)` method has been rebuilt with try-with-resources for both `LevelStorageAccess` and `Files.walk`; temporary paths are deleted in reverse order, and the original `IOException` contract is retained.
+
+
+## Seventh recovery batch
+
+The current validation exposed three remaining errors in `worldgen/PlanetMapCache.java`, all from Vineflower's broken `Throwable` cleanup scaffolding. The three methods have been reconstructed with standard resource handling:
+
+- `forWorld`: closes the datapack directory listing stream and preserves the rule that a non-empty datapack directory disables this map cache.
+- `read`: uses a `DataInputStream` resource, retaining format/identity checks, exact map byte-count validation, and rejection of trailing bytes.
+- `save`: writes through a closed `DataOutputStream`, keeps the atomic-move fallback, and always attempts temporary-file cleanup.
+
+The cache format and identity inputs are unchanged. The next build validates these resource-control-flow reconstructions.
