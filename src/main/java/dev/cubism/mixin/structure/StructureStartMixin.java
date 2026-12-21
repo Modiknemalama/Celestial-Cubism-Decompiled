@@ -103,7 +103,7 @@ public abstract class StructureStartMixin implements StartClip {
       SeamLayout var10 = SeamLayout.of(var2.getLevel());
       String var11 = null;
       if (StructureAudit.ENABLED && var10 != null) {
-         var11 = String.valueOf(var2.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(((StructureStart)this).getStructure()));
+         var11 = String.valueOf(var2.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(((StructureStart)(Object)this).getStructure()));
          StructureAudit.visit(var11, var1, var7);
       }
 
