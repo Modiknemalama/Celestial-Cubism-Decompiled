@@ -69,41 +69,6 @@ record PlanetMapCache(Path file, String identity) {
       return new PlanetMapCache(file, identity);
    }
 
-      String var20 = ModList.get()
-         .getMods()
-         .stream()
-         .map(var0x -> var0x.getModId() + "=" + var0x.getVersion().toString())
-         .sorted()
-         .collect(Collectors.joining(","));
-      String var21 = String.join(",", var2.getPackRepository().getSelectedIds());
-      CelestialWorlds.Definition var22 = var1.celestialDefinition();
-      CubeSettings var7 = CubeSettings.of(var0.getChunkSource().getGenerator());
-      String var8 = var7 == null ? "" : ((JsonElement)CubeSettings.CODEC.encodeStart(JsonOps.INSTANCE, var7).getOrThrow()).toString();
-      if (var22 != null && var22.custom() != null) {
-         var8 = var8 + ((JsonElement)PlanetDefinition.CODEC.encodeStart(JsonOps.INSTANCE, var22.custom()).getOrThrow()).toString();
-      }
-
-      String var9 = var2.getServerVersion()
-         + "|"
-         + var20
-         + "|"
-         + var21
-         + "|"
-         + var0.getSeed()
-         + "|"
-         + var1.gridId()
-         + "|"
-         + var1.offsetX(0)
-         + "|"
-         + var1.radius
-         + "|"
-         + var1.edgeRounding()
-         + "|"
-         + var8;
-      Path var10 = var2.getWorldPath(LevelResource.ROOT).resolve("cubism-planet-maps").resolve(var1.offsetX(0) + ".bin");
-      return new PlanetMapCache(var10, var9);
-   }
-
    byte @Nullable [] read() {
       if (!Files.isRegularFile(this.file)) {
          return null;
