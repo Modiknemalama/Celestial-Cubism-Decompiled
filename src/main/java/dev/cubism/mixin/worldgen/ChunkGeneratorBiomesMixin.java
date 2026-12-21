@@ -21,7 +21,7 @@ public abstract class ChunkGeneratorBiomesMixin {
       )
    )
    private void cubism$biomesFromGenerationFloor(ChunkAccess var1, BiomeResolver var2, Sampler var3, Operation<Void> var4) {
-      SeamLayout var5 = SeamLayout.of((NoiseBasedChunkGenerator)this);
+      SeamLayout var5 = SeamLayout.of((NoiseBasedChunkGenerator)(Object)this);
       if (var5 != null) {
          int var6 = var5.generationFloor(var1.getPos());
          if (var6 != Integer.MIN_VALUE) {
