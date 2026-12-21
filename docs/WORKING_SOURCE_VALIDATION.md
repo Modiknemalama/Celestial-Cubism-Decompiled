@@ -68,3 +68,8 @@ The next validation run checks these corrections against the entire working sour
 ## Fifth recovery batch
 
 The latest build had one remaining compiler error in `worldgen/LunarSurface.java`, caused by Vineflower's synthetic `Throwable`/suppressed-exception control flow around PNG loading. The loader now uses try-with-resources, preserves the missing-resource and dimension validation, and still converts `IOException` to `UncheckedIOException`. The next full build verifies the complete source tree.
+
+
+## Sixth recovery batch
+
+The latest build reached a single remaining source file, `worldgen/structure/StructureVerifier.java`, where Vineflower emitted three invalid `throw Throwable` statements while reconstructing nested resource cleanup. The `templates(RegistryAccess)` method has been rebuilt with try-with-resources for both `LevelStorageAccess` and `Files.walk`; temporary paths are deleted in reverse order, and the original `IOException` contract is retained.
