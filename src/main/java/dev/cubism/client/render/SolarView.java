@@ -48,79 +48,34 @@ final class SolarView {
       }
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   private static CelestialMesh build(float var0) {
-      Throwable var1 = null;
-      Object var2 = null;
-
+   private static CelestialMesh build(float radius) {
+      ByteBufferBuilder buffer = new ByteBufferBuilder(36 * DefaultVertexFormat.POSITION_TEX.getVertexSize());
       try {
-         ByteBufferBuilder var3 = new ByteBufferBuilder(36 * DefaultVertexFormat.POSITION_TEX.getVertexSize());
+         BufferBuilder builder = new BufferBuilder(buffer, Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX);
+         for (int axis = 0; axis < 3; axis++) {
+            for (int side : new int[]{-1, 1}) {
+               int[] indices = side > 0 ? new int[]{0, 1, 3, 3, 2, 0} : new int[]{0, 2, 3, 3, 1, 0};
+               for (int index : indices) {
+                  float u = index & 1;
+                  float v = index >> 1;
+                  Vector3f vertex = new Vector3f()
+                     .setComponent(axis, side * radius)
+                     .setComponent((axis + 1) % 3, (2.0F * u - 1.0F) * radius)
+                     .setComponent((axis + 2) % 3, (2.0F * v - 1.0F) * radius);
+                  builder.addVertex(vertex.x, vertex.y, vertex.z).setUv(u, 1.0F - v);
+               }
+            }
+         }
 
-         CelestialMesh var10000;
+         MeshData meshData = builder.buildOrThrow();
          try {
-            BufferBuilder var4 = new BufferBuilder(var3, Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX);
-
-            for (int var5 = 0; var5 < 3; var5++) {
-               int[] var9;
-               int var8 = (var9 = new int[]{-1, 1}).length;
-
-               for (int var7 = 0; var7 < var8; var7++) {
-                  int var6 = var9[var7];
-                  int[] var10 = var6 > 0 ? new int[]{0, 1, 3, 3, 2, 0} : new int[]{0, 2, 3, 3, 1, 0};
-                  int[] var14 = var10;
-                  int var13 = var10.length;
-
-                  for (int var12 = 0; var12 < var13; var12++) {
-                     int var11 = var14[var12];
-                     float var15 = var11 & 1;
-                     float var16 = var11 >> 1;
-                     Vector3f var17 = new Vector3f()
-                        .setComponent(var5, var6 * var0)
-                        .setComponent((var5 + 1) % 3, (2.0F * var15 - 1.0F) * var0)
-                        .setComponent((var5 + 2) % 3, (2.0F * var16 - 1.0F) * var0);
-                     var4.addVertex(var17.x, var17.y, var17.z).setUv(var15, 1.0F - var16);
-                  }
-               }
-            }
-
-            Throwable var38 = null;
-            Object var39 = null;
-
-            try {
-               MeshData var40 = var4.buildOrThrow();
-
-               try {
-                  var10000 = CelestialMesh.upload(DefaultVertexFormat.POSITION_TEX, var40.vertexBuffer());
-               } finally {
-                  if (var40 != null) {
-                     var40.close();
-                  }
-               }
-            } catch (Throwable var35) {
-               if (var38 == null) {
-                  var38 = var35;
-               } else if (var38 != var35) {
-                  var38.addSuppressed(var35);
-               }
-
-               throw var38;
-            }
+            return CelestialMesh.upload(DefaultVertexFormat.POSITION_TEX, meshData.vertexBuffer());
          } finally {
-            if (var3 != null) {
-               var3.close();
-            }
+            meshData.close();
          }
-
-         return var10000;
-      } catch (Throwable var37) {
-         if (var1 == null) {
-            var1 = var37;
-         } else if (var1 != var37) {
-            var1.addSuppressed(var37);
-         }
-
-         throw var1;
+      } finally {
+         buffer.close();
       }
    }
+
 }
