@@ -106,7 +106,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
       BlockPos var4 = this.cubism$loadedOwner(var1);
       return var4 != null
          ? this.getControlInputSignal(var4, SeamContact.turned((Level)(Object)this, var1, var4, var2), var3)
-         : super.getControlInputSignal(var1, var2, var3);
+         : SignalGetter.super.getControlInputSignal(var1, var2, var3);
    }
 
    @WrapOperation(method = "tickBlockEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/TickingBlockEntity;tick()V"))
@@ -325,7 +325,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
          if ((Object)this instanceof ServerLevel) {
             boolean var10001;
             label30: {
-               ServerLevel var2 = (ServerLevel)var3;
+               ServerLevel var2 = (ServerLevel)(Object)var3;
                this.cubism$serverSeams = SeamLayout.of(var2);
                ChunkGenerator var5;
                if (this.cubism$serverSeams == null && (var5 = var2.getChunkSource().getGenerator()) instanceof NoiseBasedChunkGenerator) {
