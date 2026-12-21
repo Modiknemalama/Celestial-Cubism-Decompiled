@@ -24,6 +24,7 @@ import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Biome.Precipitation;
@@ -94,7 +95,7 @@ public final class PlanetMap {
    private static byte[] build(ServerLevel var0, SeamLayout var1) {
       long var2 = System.nanoTime();
       GridWorldgen var4 = GridWorldgen.of(var1);
-      Object var5 = var4 == null ? var0.getChunkSource().getGenerator() : var4.generator();
+      ChunkGenerator var5 = var4 == null ? var0.getChunkSource().getGenerator() : var4.generator();
       RandomState var6 = var4 == null ? var0.getChunkSource().randomState() : var4.randomState();
       BiomeSource var7 = var5.getBiomeSource();
       int var8 = var5.getSeaLevel();
