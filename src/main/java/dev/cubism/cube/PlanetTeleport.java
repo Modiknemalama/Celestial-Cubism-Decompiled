@@ -19,6 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jspecify.annotations.Nullable;
 
 public final class PlanetTeleport {
@@ -31,7 +32,7 @@ public final class PlanetTeleport {
    public static void register() {
       NeoForge.EVENT_BUS
          .addListener(
-            var0 -> var0.getDispatcher()
+            (RegisterCommandsEvent var0) -> var0.getDispatcher()
                .register(
                   (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("planet").requires(var0x -> var0x.hasPermission(2)))
                      .then(
