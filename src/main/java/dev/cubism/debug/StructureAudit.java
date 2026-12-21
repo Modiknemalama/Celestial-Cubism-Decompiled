@@ -130,10 +130,10 @@ public final class StructureAudit {
    }
 
    public static List<String> report(@Nullable SeamLayout var0) {
-      ArrayList var1 = new ArrayList();
-      TreeMap var2 = new TreeMap();
-      TreeMap var3 = new TreeMap();
-      TreeMap var4 = new TreeMap();
+      ArrayList<String> var1 = new ArrayList<>();
+      TreeMap<String, Integer> var2 = new TreeMap<>();
+      TreeMap<String, int[]> var3 = new TreeMap<>();
+      TreeMap<String, TreeMap<String, Integer>> var4 = new TreeMap<>();
 
       for (StructureAudit.Piece var5 : new ArrayList<>(PIECES.values())) {
          int[] var7 = var3.computeIfAbsent(var5.structure, var0x -> new int[5]);
@@ -190,9 +190,9 @@ public final class StructureAudit {
 
       STARTS.keySet().forEach(var1x -> var3.computeIfAbsent(var1x, var0xx -> new int[5]));
       DROPPED.keySet().forEach(var1x -> var3.computeIfAbsent(var1x, var0xx -> new int[5]));
-      ArrayList var20 = new ArrayList();
+      ArrayList<String> var20 = new ArrayList<>();
 
-      for (Entry var21 : var3.entrySet()) {
+      for (Entry<String, int[]> var21 : var3.entrySet()) {
          String var25 = (String)var21.getKey();
          int[] var27 = (int[])var21.getValue();
          var20.add(
@@ -209,7 +209,7 @@ public final class StructureAudit {
                var27[3]
             )
          );
-         Map var29 = (Map)var4.get(var25);
+         TreeMap<String, Integer> var29 = var4.get(var25);
          if (var29 != null) {
             var29.entrySet()
                .stream()
@@ -219,8 +219,8 @@ public final class StructureAudit {
          }
       }
 
-      TreeMap var22 = new TreeMap();
-      ArrayList var24 = new ArrayList();
+      TreeMap<String, Integer> var22 = new TreeMap<>();
+      ArrayList<String> var24 = new ArrayList<>();
 
       for (StructureAudit.Visits var26 : new ArrayList<>(VISITS.values())) {
          if (var0 == null) {
@@ -231,7 +231,7 @@ public final class StructureAudit {
          int var32 = Math.min(var26.box().maxX(), var26.clip().maxX());
          int var33 = Math.max(var26.box().minZ(), var26.clip().minZ());
          int var34 = Math.min(var26.box().maxZ(), var26.clip().maxZ());
-         ArrayList var14 = new ArrayList();
+         ArrayList<String> var14 = new ArrayList<>();
          synchronized (var26) {
             for (int var16 = var30 >> 4; var16 <= var32 >> 4; var16++) {
                for (int var17 = var33 >> 4; var17 <= var34 >> 4; var17++) {
