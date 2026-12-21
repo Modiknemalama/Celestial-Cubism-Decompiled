@@ -27,6 +27,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
 public final class ExtraItemSources {
@@ -40,18 +41,18 @@ public final class ExtraItemSources {
 
    public static void addTradeSet(ServerLevel var0, MerchantOffers var1, RandomSource var2, String var3) {
       ResourceLocation var4 = ResourceLocation.fromNamespaceAndPath("cubism", var3);
-      Optional var5 = read(var0, var4.withPrefix("trade_set/").withSuffix(".json"), ExtraItemSources.TradeSet.CODEC);
+      Optional<ExtraItemSources.TradeSet> var5 = read(var0, var4.withPrefix("trade_set/").withSuffix(".json"), ExtraItemSources.TradeSet.CODEC);
       if (!var5.isEmpty()) {
-         ArrayList var6 = new ArrayList();
+         ArrayList<MerchantOffer> var6 = new ArrayList<>();
 
          for (ResourceLocation var7 : ((ExtraItemSources.TradeSet)var5.get()).trades()) {
             read(var0, var7.withPrefix("villager_trade/").withSuffix(".json"), ExtraItemSources.Trade.CODEC)
-               .map(ExtraItemSources.Trade::access$8)
+               .map(ExtraItemSources.Trade::createOffer)
                .ifPresent(var6::add);
          }
 
          for (int var9 = 0; var9 < ((ExtraItemSources.TradeSet)var5.get()).amount() && !var6.isEmpty(); var9++) {
-            var1.add((MerchantOffer)var6.remove(var2.nextInt(var6.size())));
+            var1.add(var6.remove(var2.nextInt(var6.size())));
          }
       }
    }
@@ -99,7 +100,7 @@ public final class ExtraItemSources {
    }
 
    public static void register(IEventBus var0) {
-      var0.addListener(var0x -> var0x.register(Registries.LOOT_CONDITION_TYPE, CONDITION_ID, () -> CONDITION));
+      var0.addListener((RegisterEvent event) -> event.register(Registries.LOOT_CONDITION_TYPE, CONDITION_ID, () -> CONDITION));
    }
 
    private ExtraItemSources() {
