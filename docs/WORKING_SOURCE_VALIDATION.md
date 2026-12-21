@@ -63,3 +63,8 @@ The latest full build reduced the source tree to two remaining compiler errors:
 - `mixin/navigation/ChunkGeneratorDistanceMixin.java`: declared the random-spread placement map values as `Set<Holder<Structure>>`, matching the exact parameter type of `CubeStructureSearch.nearest`; each set is still created as a `HashSet`.
 
 The next validation run checks these corrections against the entire working source tree.
+
+
+## Fifth recovery batch
+
+The latest build had one remaining compiler error in `worldgen/LunarSurface.java`, caused by Vineflower's synthetic `Throwable`/suppressed-exception control flow around PNG loading. The loader now uses try-with-resources, preserves the missing-resource and dimension validation, and still converts `IOException` to `UncheckedIOException`. The next full build verifies the complete source tree.
