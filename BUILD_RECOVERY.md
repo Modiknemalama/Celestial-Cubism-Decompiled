@@ -31,6 +31,8 @@ The original access transformer is passed to ModDevGradle from `src/main/resourc
 
 MixinExtras is not added as a separate embedded dependency at this stage: NeoForge 20.2.84 and newer include it. The original target is NeoForge 21.1.268, and the original mixin configuration requests MixinExtras 0.5.5.
 
+JSpecify 1.0.0 is a compile-only dependency for the `org.jspecify.annotations.Nullable` type-use annotations retained by Vineflower. It is not embedded in the working mod JAR, matching the original archive, which contains no nested JSpecify library.
+
 ## First verification
 
 Run:

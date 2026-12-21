@@ -15,6 +15,16 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // JSpecify is used only for source nullability annotations in this original build.
+    // The original mod JAR does not embed this annotation library.
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+}
+
 neoForge {
     version = project.neo_version
 
