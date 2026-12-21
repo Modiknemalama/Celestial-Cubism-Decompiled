@@ -25,3 +25,10 @@ A successful client smoke test will confirm that the client reaches startup and 
 - dedicated-server startup and client/server synchronization.
 
 Those checks must be run separately before calling the restoration runtime-verified or starting external compatibility work.
+
+
+## First runtime failure and correction
+
+The first Xvfb client launch built and packaged the JAR successfully, then failed during CubismMod construction. The cause was an untyped event listener in CubeNetworking.register(): because its lambda did not read the event parameter, Java inferred the abstract base type Event, which NeoForge refuses to register.
+
+The original CubeNetworking.class confirms the intended listener descriptor is ServerStoppedEvent. The working source now registers a typed ServerStoppedEvent listener that calls PlanetMap.clear(), preserving the intended cache cleanup on server shutdown. This is a startup-registration fix, not a Mixin transformation failure. The smoke test must be rerun before runtime startup can be considered verified.
