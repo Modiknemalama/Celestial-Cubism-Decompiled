@@ -40,13 +40,13 @@ public final class EndCrystalTargeting {
          return List.of();
       }
 
-      List var15 = var0.getEntitiesOfClass(EndCrystal.class, var14, var2x -> var2x != var1 && isOrbital(var2x) && var4.test(var2x));
+      List<EndCrystal> var15 = var0.getEntitiesOfClass(EndCrystal.class, var14, var2x -> var2x != var1 && isOrbital(var2x) && var4.test(var2x));
       if (var15.isEmpty()) {
          return List.of();
       }
 
       int[] var16 = var9.motion(0, var10);
-      ArrayList var17 = new ArrayList();
+      ArrayList<EntityHitResult> var17 = new ArrayList<>();
 
       for (EndCrystal var18 : var15) {
          int var20 = ((OrbitalCrystal)var18).cubism$orbitalSlot();
