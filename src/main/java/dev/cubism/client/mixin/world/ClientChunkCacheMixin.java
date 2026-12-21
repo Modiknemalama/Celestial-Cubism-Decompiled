@@ -128,7 +128,7 @@ public abstract class ClientChunkCacheMixin {
          Class var1 = Class.forName("net.minecraft.client.multiplayer.ClientChunkCache$Storage");
          return (SeamChunkStorageAccess)MethodHandles.lookup()
             .findGetter(ClientChunkCache.class, "storage", var1)
-            .invoke((ClientChunkCache)((ClientChunkCache)this));
+            .invoke((ClientChunkCache)((ClientChunkCache)(Object)this));
       } catch (Throwable var2) {
          throw new IllegalStateException("Could not read the client chunk storage", var2);
       }
