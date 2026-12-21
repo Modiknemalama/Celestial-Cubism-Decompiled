@@ -79,7 +79,7 @@ public record PlanetDefinition(
    }
 
    public record Rings(float innerRadius, float outerRadius, float tiltDegrees, int color) {
-      public static final Codec<PlanetDefinition.Rings> CODEC = RecordCodecBuilder.create(
+      public static final Codec<PlanetDefinition.Rings> CODEC = RecordCodecBuilder.<PlanetDefinition.Rings>create(
             var0 -> var0.group(
                   Codec.floatRange(1.6F, 5.0F).fieldOf("inner_radius").forGetter(PlanetDefinition.Rings::innerRadius),
                   Codec.floatRange(1.7F, 6.0F).fieldOf("outer_radius").forGetter(PlanetDefinition.Rings::outerRadius),
