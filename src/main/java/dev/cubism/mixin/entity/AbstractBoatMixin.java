@@ -25,7 +25,7 @@ public abstract class AbstractBoatMixin {
 
    @Inject(method = "floatBoat", at = @At("TAIL"))
    private void cubism$edgeGravity(CallbackInfo var1) {
-      Boat var2 = (Boat)this;
+      Boat var2 = (Boat)(Object)this;
       if (this.status == Status.IN_AIR) {
          SeamLayout var3 = SeamLayout.of(var2);
          Vec3 var4 = var3 == null ? null : SeamCrossing.spacePull(var3, var2);
@@ -42,7 +42,7 @@ public abstract class AbstractBoatMixin {
 
    @Inject(method = "isUnderwater", at = @At("HEAD"), cancellable = true)
    private void cubism$underwaterOnCurve(CallbackInfoReturnable<Status> var1) {
-      Boat var2 = (Boat)this;
+      Boat var2 = (Boat)(Object)this;
       SeamLayout var3 = SeamLayout.of(var2);
       if (var3 != null && var3.inRoundedEdgeBand(Mth.floor(var2.getX()), Mth.floor(var2.getZ()))) {
          AABB var4 = var2.getBoundingBox();
