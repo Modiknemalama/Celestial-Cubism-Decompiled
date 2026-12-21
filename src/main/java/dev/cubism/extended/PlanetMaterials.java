@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredRegister.Blocks;
@@ -31,8 +32,8 @@ final class PlanetMaterials {
    }
 
    static void register(IEventBus var0) {
-      ArrayList var1 = new ArrayList();
-      Supplier var2 = block("moon_dust", () -> new Block(Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.5F).sound(SoundType.SAND)));
+      ArrayList<Supplier<? extends Item>> var1 = new ArrayList<>();
+      Supplier<? extends Item> var2 = block("moon_dust", () -> new Block(Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.5F).sound(SoundType.SAND)));
       var1.add(var2);
       var1.add(registerBlock("lunar_stone", MapColor.COLOR_LIGHT_GRAY, 1.5F));
       var1.add(registerBlock("lunar_basalt", MapColor.DEEPSLATE, 2.0F));
@@ -51,7 +52,7 @@ final class PlanetMaterials {
       var1.add(block("fractured_gravity_stone", PlanetMaterials::gravityStone));
       var1.add(block("gravity_core", PlanetMaterials::gravityStone));
       var1.add(block("stabilised_gravity_inducer", PlanetMaterials::gravityStone));
-      List var3 = List.copyOf(var1);
+      List<Supplier<? extends Item>> var3 = List.copyOf(var1);
       TABS.register(
          "celestial",
          () -> CreativeModeTab.builder()
