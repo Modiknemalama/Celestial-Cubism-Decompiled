@@ -53,7 +53,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
 
    @Inject(method = "<init>", at = @At("RETURN"))
    private void cubism$initLocalClock(CallbackInfo var1) {
-      Level var2 = (Level)this;
+      Level var2 = (Level)(Object)this;
       if (CubismMod.isCubeOverworld(var2.dimensionTypeRegistration())) {
          this.cubism$cubeTime = new CubeTime.State(var2);
       }
@@ -87,7 +87,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
    public int getSignal(BlockPos var1, Direction var2) {
       BlockPos var3 = this.cubism$loadedOwner(var1);
       if (var3 != null) {
-         return this.getSignal(var3, SeamContact.turned((Level)this, var1, var3, var2));
+         return this.getSignal(var3, SeamContact.turned((Level)(Object)this, var1, var3, var2));
       }
 
       BlockState var4 = this.getBlockState(var1);
@@ -98,21 +98,21 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
    public int getDirectSignal(BlockPos var1, Direction var2) {
       BlockPos var3 = this.cubism$loadedOwner(var1);
       return var3 != null
-         ? this.getDirectSignal(var3, SeamContact.turned((Level)this, var1, var3, var2))
+         ? this.getDirectSignal(var3, SeamContact.turned((Level)(Object)this, var1, var3, var2))
          : this.getBlockState(var1).getDirectSignal(this, var1, var2);
    }
 
    public int getControlInputSignal(BlockPos var1, Direction var2, boolean var3) {
       BlockPos var4 = this.cubism$loadedOwner(var1);
       return var4 != null
-         ? this.getControlInputSignal(var4, SeamContact.turned((Level)this, var1, var4, var2), var3)
+         ? this.getControlInputSignal(var4, SeamContact.turned((Level)(Object)this, var1, var4, var2), var3)
          : super.getControlInputSignal(var1, var2, var3);
    }
 
    @WrapOperation(method = "tickBlockEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/TickingBlockEntity;tick()V"))
    private void cubism$tickAtLocalTime(TickingBlockEntity var1, Operation<Void> var2) {
       BlockPos var3 = var1.getPos();
-      CubeTime.at((Level)this, var3.getX() + 0.5, var3.getY() + 0.5, var3.getZ() + 0.5, () -> (Void)var2.call(new Object[]{var1}));
+      CubeTime.at((Level)(Object)this, var3.getX() + 0.5, var3.getY() + 0.5, var3.getZ() + 0.5, () -> (Void)var2.call(new Object[]{var1}));
    }
 
    public int getBrightness(LightLayer var1, BlockPos var2) {
@@ -125,7 +125,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
 
    @Unique
    private BlockPos cubism$lightOwner(BlockPos var1) {
-      SeamLayout var2 = SeamLayout.at((Level)this, var1);
+      SeamLayout var2 = SeamLayout.at((Level)(Object)this, var1);
       if (var2 != null && var2.inRegion(var1.getX(), var1.getZ())) {
          int var3 = var1.getY() - var2.centerY;
          if (var3 > Math.abs(var1.getX() - var2.offsetX(var2.faceIndexAt(var1.getX()))) && var3 > Math.abs(var1.getZ())) {
@@ -163,7 +163,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
 
    @Unique
    private @Nullable BlockPos cubism$clientOwner(BlockPos var1) {
-      Level var2 = (Level)this;
+      Level var2 = (Level)(Object)this;
       return var2.isClientSide() ? this.cubism$loadedOwner(SeamLayout.at(var2, var1), var1) : null;
    }
 
@@ -183,7 +183,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
                if (this.cubism$ownerLoaded(var8)
                   && !SeamStates.unturnable(var6, this.getBlockState(var8), var10, var9)
                   && !SeamStates.unturnable(var6, var2, var9, var10)) {
-                  var5.setReturnValue(((Level)this).setBlock(var8, SeamStates.turn(var6, var2, var9, var10), var3, var4));
+                  var5.setReturnValue(((Level)(Object)this).setBlock(var8, SeamStates.turn(var6, var2, var9, var10), var3, var4));
                }
             }
          }
@@ -199,7 +199,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
          BlockPos var5 = this.cubism$loadedOwner(var4);
          if (var5 == null) {
             if (this.cubism$serverSeams != null && this.cubism$nearSeam(var4)) {
-               CubeNetworking.sendMovingBlock((ServerLevel)this, var3);
+               CubeNetworking.sendMovingBlock((ServerLevel)(Object)this, var3);
             }
          } else {
             var2.cancel();
@@ -208,7 +208,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
                SeamLayout var7 = this.cubism$seams(var4);
                int var8 = var7.faceIndexAt(var4.getX());
                int var9 = var7.faceIndexAt(var5.getX());
-               ((Level)this)
+               ((Level)(Object)this)
                   .setBlockEntity(
                      MovingPistonBlock.newMovingBlockEntity(
                         var5,
@@ -228,7 +228,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
    private void cubism$outputSignalAcrossSeam(BlockPos var1, Block var2, CallbackInfo var3) {
       SeamLayout var4 = this.cubism$seams(var1);
       if (var4 != null) {
-         Level var5 = (Level)this;
+         Level var5 = (Level)(Object)this;
          Direction[] var9;
          int var8 = (var9 = Direction.values()).length;
 
@@ -269,7 +269,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
 
    @Unique
    private boolean cubism$clientOutside(BlockPos var1) {
-      Level var2 = (Level)this;
+      Level var2 = (Level)(Object)this;
       if (var2.isClientSide() && !SeamInteraction.predicting()) {
          SeamLayout var3 = SeamLayout.at(var2, var1);
          return var3 != null && var3.inRegion(var1.getX(), var1.getZ()) && !var3.insideWedge(var1.getX(), var1.getY(), var1.getZ());
@@ -300,7 +300,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
 
    @Unique
    private boolean cubism$ownerLoaded(BlockPos var1) {
-      return ((Level)this).getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(var1.getX()), SectionPos.blockToSectionCoord(var1.getZ())) != null;
+      return ((Level)(Object)this).getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(var1.getX()), SectionPos.blockToSectionCoord(var1.getZ())) != null;
    }
 
    @Unique
@@ -322,7 +322,7 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
    private @Nullable SeamLayout cubism$seams(BlockPos var1) {
       if (!this.cubism$seamsResolved) {
          LevelMixin var3 = this;
-         if (this instanceof ServerLevel) {
+         if ((Object)this instanceof ServerLevel) {
             boolean var10001;
             label30: {
                ServerLevel var2 = (ServerLevel)var3;
@@ -343,8 +343,8 @@ public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, S
          }
       }
 
-      if (this.cubism$serverSeams == null && SeamInteraction.predicting() && ((Level)this).isClientSide()) {
-         return SeamLayout.at((Level)this, var1);
+      if (this.cubism$serverSeams == null && SeamInteraction.predicting() && ((Level)(Object)this).isClientSide()) {
+         return SeamLayout.at((Level)(Object)this, var1);
       } else {
          return this.cubism$serverSeams == null ? null : this.cubism$serverSeams.gridAt(var1.getX(), var1.getZ());
       }
