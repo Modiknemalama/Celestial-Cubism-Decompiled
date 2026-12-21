@@ -48,7 +48,7 @@ public abstract class SeamTerrainMixin {
    private void cubism$prepareTerrain(
       DeltaTracker var1, boolean var2, Camera var3, GameRenderer var4, LightTexture var5, Matrix4f var6, Matrix4f var7, CallbackInfo var8
    ) {
-      SeamTerrainRenderer.prepare((LevelRenderer)this, this.level, var3.getPosition());
+      SeamTerrainRenderer.prepare((LevelRenderer)(Object)this, this.level, var3.getPosition());
    }
 
    @Inject(method = "renderSectionLayer", at = @At("HEAD"), cancellable = true)
@@ -168,7 +168,7 @@ public abstract class SeamTerrainMixin {
    @Inject(method = "setSectionDirty(IIIZ)V", at = @At("TAIL"))
    private void cubism$dirtyTerrain(int var1, int var2, int var3, boolean var4, CallbackInfo var5) {
       SeamTerrainRenderer.dirty(var1, var2, var3, var4);
-      SeamTerrainRenderer.markAcrossSeamDirty((LevelRenderer)this, var1, var2, var3);
+      SeamTerrainRenderer.markAcrossSeamDirty((LevelRenderer)(Object)this, var1, var2, var3);
    }
 
    @Inject(method = "allChanged", at = @At("HEAD"))
