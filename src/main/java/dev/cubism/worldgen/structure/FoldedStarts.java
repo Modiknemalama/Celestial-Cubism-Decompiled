@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -161,12 +162,12 @@ public final class FoldedStarts {
       }
 
       StructureStart var19 = new StructureStart(var0.getStructure(), var4, 0, new PiecesContainer(var9));
-      ((StartClip)var19).cubism$setClip(var3);
+      ((StartClip)(Object)var19).cubism$setClip(var3);
       return var19;
    }
 
    private static List<Integer> crossingHinges(StructureStart var0, SeamLayout var1, SeamFold.Fold var2, BoundingBox var3) {
-      ArrayList var4 = new ArrayList();
+      ArrayList<Integer> var4 = new ArrayList<>();
 
       for (StructurePiece var5 : var0.getPieces()) {
          int var7 = var1.hingeDepth(var5.getBoundingBox().getCenter().getY());
@@ -177,7 +178,7 @@ public final class FoldedStarts {
       }
 
       var4.sort(Collections.reverseOrder());
-      ArrayList var9 = new ArrayList();
+      ArrayList<Integer> var9 = new ArrayList<>();
 
       for (int var10 : var4) {
          if (var9.isEmpty() || (Integer)var9.getLast() - var10 > 6) {
@@ -234,7 +235,7 @@ public final class FoldedStarts {
       }
 
       if (var6.contains("Entrances", 9)) {
-         Codec var9 = BoundingBox.CODEC.listOf();
+         Codec<List<BoundingBox>> var9 = BoundingBox.CODEC.listOf();
          var9.parse(NbtOps.INSTANCE, var6.get("Entrances"))
             .result()
             .ifPresent(var3x -> var6.put("Entrances", (Tag)var9.encodeStart(NbtOps.INSTANCE, var3x.stream().map(var2::apply).toList()).getOrThrow()));
@@ -268,13 +269,13 @@ public final class FoldedStarts {
    private static List<StructureStart> startsOf(
       ChunkGenerator var0, RegistryAccess var1, ChunkGeneratorStructureState var2, StructureTemplateManager var3, LevelHeightAccessor var4, int var5, int var6
    ) {
-      Map var7 = STARTS.computeIfAbsent(var2, var0x -> new ConcurrentHashMap<>());
+      Map<Long, List<StructureStart>> var7 = STARTS.computeIfAbsent(var2, var0x -> new ConcurrentHashMap<>());
       return var7.computeIfAbsent(
          ChunkPos.asLong(var5, var6),
          var7x -> {
-            ArrayList var8 = new ArrayList();
+            ArrayList<StructureStart> var8 = new ArrayList<>();
 
-            for (Holder var9 : var2.possibleStructureSets()) {
+            for (Holder<StructureSet> var9 : var2.possibleStructureSets()) {
                StructureStart var11 = startOf(var9, var0, var1, var2, var3, var4, var5, var6);
                if (var11 != null
                   && (
@@ -305,7 +306,7 @@ public final class FoldedStarts {
          return null;
       }
 
-      ArrayList var8 = new ArrayList(((StructureSet)var0.value()).structures());
+      ArrayList<StructureSelectionEntry> var8 = new ArrayList<>(var0.value().structures());
       WorldgenRandom var9 = new WorldgenRandom(new LegacyRandomSource(0L));
       var9.setLargeFeatureSeed(var3.getLevelSeed(), var6, var7);
       int var10 = 0;
@@ -330,7 +331,7 @@ public final class FoldedStarts {
 
          StructureSelectionEntry var20 = (StructureSelectionEntry)var8.get(var19);
          Structure var21 = (Structure)var20.structure().value();
-         Predicate var15 = var21.biomes()::contains;
+         Predicate<Holder<Biome>> var15 = var21.biomes()::contains;
          StructureStart var17 = var21.generate(
             var2, var1, var1.getBiomeSource(), var3.randomState(), var4, var3.getLevelSeed(), new ChunkPos(var6, var7), 0, var5, var15
          );
