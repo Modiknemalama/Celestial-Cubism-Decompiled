@@ -28,7 +28,7 @@ public abstract class PoweredRailMixin {
          SeamLayout var8 = SeamLayout.at(var1, var2);
          var6.setReturnValue(false);
          BlockState var9 = var1.getBlockState(var7);
-         if (var9.is((PoweredRailBlock)this)
+         if (var9.is((PoweredRailBlock)(Object)this)
             && (Boolean)var9.getValue(PoweredRailBlock.POWERED)
             && SeamCrossing.railShapeEnds(var9, SeamCrossing.towardEdge(var8, var2, var7))) {
             Vec3 var10 = SeamCrossing.awayFromEdge(var8, var8.faceIndexAt(var2.getX()), var8.faceIndexAt(var7.getX()));
