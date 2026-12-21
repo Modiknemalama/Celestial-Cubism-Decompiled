@@ -105,14 +105,7 @@ public final class PlanetMap {
       MutableBlockPos var12 = new MutableBlockPos();
       ByteArrayOutputStream var13 = new ByteArrayOutputStream(MAP_BYTES);
 
-      try {
-         Throwable var14 = null;
-         Object var15 = null;
-
-         try {
-            DataOutputStream var16 = new DataOutputStream(var13);
-
-            try {
+      try (DataOutputStream var16 = new DataOutputStream(var13)) {
                for (int var17 = 0; var17 < SeamLayout.FACES.length; var17++) {
                   for (int var18 = 0; var18 <= 64; var18++) {
                      int var19 = var1.offsetX(var17) + sampleCoordinate(var1.radius, var18);
@@ -142,22 +135,8 @@ public final class PlanetMap {
                      }
                   }
                }
-            } finally {
-               if (var16 != null) {
-                  var16.close();
-               }
-            }
-         } catch (Throwable var37) {
-            if (var14 == null) {
-               var14 = var37;
-            } else if (var14 != var37) {
-               var14.addSuppressed(var37);
-            }
-
-            throw var14;
-         }
-      } catch (IOException var38) {
-         throw new UncheckedIOException(var38);
+      } catch (IOException exception) {
+         throw new UncheckedIOException(exception);
       }
 
       LoggerFactory.getLogger("cubism").info("Planet map made in {} ms", (System.nanoTime() - var2) / 1000000L);
@@ -177,14 +156,7 @@ public final class PlanetMap {
       int var11 = var1.surface().defaultMapColor().col;
       ByteArrayOutputStream var12 = new ByteArrayOutputStream(MAP_BYTES);
 
-      try {
-         Throwable var13 = null;
-         Object var14 = null;
-
-         try {
-            DataOutputStream var15 = new DataOutputStream(var12);
-
-            try {
+      try (DataOutputStream var15 = new DataOutputStream(var12)) {
                for (int var16 = 0; var16 < SeamLayout.FACES.length; var16++) {
                   int[] var17 = var0.rotation(var16);
 
@@ -238,22 +210,8 @@ public final class PlanetMap {
                      }
                   }
                }
-            } finally {
-               if (var15 != null) {
-                  var15.close();
-               }
-            }
-         } catch (Throwable var36) {
-            if (var13 == null) {
-               var13 = var36;
-            } else if (var13 != var36) {
-               var13.addSuppressed(var36);
-            }
-
-            throw var13;
-         }
-      } catch (IOException var37) {
-         throw new UncheckedIOException(var37);
+      } catch (IOException exception) {
+         throw new UncheckedIOException(exception);
       }
 
       return var12.toByteArray();
