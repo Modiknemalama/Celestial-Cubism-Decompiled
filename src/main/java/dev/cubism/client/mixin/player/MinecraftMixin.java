@@ -23,6 +23,6 @@ public abstract class MinecraftMixin {
 
    @Inject(method = "runTick", at = @At("HEAD"))
    private void cubism$traceFrame(CallbackInfo var1) {
-      LoadTraceClient.frame((Minecraft)this);
+      LoadTraceClient.frame((Minecraft)(Object)this);
    }
 }
