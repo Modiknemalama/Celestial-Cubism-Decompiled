@@ -94,3 +94,8 @@ The latest build advanced past `PlanetMapCache` and found one remaining invalid 
 ## Ninth recovery batch
 
 The latest build passed `ExtraItemSources` and exposed two malformed cleanup blocks in `worldgen/PlanetMap.java`. Both binary map builders now wrap their existing `DataOutputStream` in try-with-resources. The 6-face, 65×65 sampling loops and all node-writing logic are unchanged; I/O failures still surface as `UncheckedIOException`. The output byte format is unchanged.
+
+
+## Tenth recovery batch
+
+The latest build passed `PlanetMap` and exposed two malformed cleanup blocks in `client/ClientConfig.java`. The client properties reader and writer now use try-with-resources while preserving the previous defaults, the `showStorageLine` initialization behavior, and the existing properties-file comment.
