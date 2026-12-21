@@ -142,6 +142,7 @@ public final class CubeNetworking {
             );
          }
       );
+      // The orbital map cache is scoped to one server lifecycle.
       NeoForge.EVENT_BUS.addListener((ServerStoppedEvent var0x) -> PlanetMap.clear());
       NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post var0x) -> {
          Level var2;
