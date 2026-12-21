@@ -30,35 +30,29 @@ NeoForge 20.2.84 and newer include MixinExtras. The original client Mixin config
 
 The original `neoforge.mods.toml` declares `cubism.mixins.json` and `cubism.client.mixins.json`. The original access transformer is passed to ModDevGradle from `src/main/resources/META-INF/accesstransformer.cfg`.
 
-Maven dependencies are resolved through the Google-hosted Maven Central mirror first, with Maven Central as a fallback. The CI workflows share a concurrency group so full decompiler builds do not run concurrently and trigger rate limits.
+Maven dependencies resolve through the Google-hosted Maven Central mirror first, with Maven Central as a fallback.
 
 ## Decompiler comparison
 
-The original JAR was tested against the same NeoForge 21.1.268 / Java 21 classpath:
+All decompilers are tested against the same original JAR and compile classpath:
 
-- Vineflower 1.12.0: 236 Java files; 266 raw javac errors.
-- CFR 0.152: 236 Java files; 16 syntax-related errors on the initial raw compile. Fixing those syntax faults exposed 581 errors in the CFR-first candidate.
-- Procyon 0.6.0: 236 Java files; 24 syntax-related errors on the initial raw compile. Replacing those three files with CFR output and restoring 36 public modifiers exposed 820 errors in the Procyon-first candidate.
+- Vineflower 1.12.0: 236 Java files, 266 reported Java compile errors.
+- CFR 0.152: 236 Java files, 16 initial syntax errors; after the syntax faults were overlaid, its broader candidate exposed 581 compile errors.
+- Procyon 0.6.0: 236 Java files, 24 initial syntax errors; the Procyon-first candidate exposed 820 compile errors after its three syntax faults and 36 omitted public modifiers were repaired.
+- JADX 1.5.7: 236 Java files, 28 syntax errors in three files. Its other files are currently the most promising broad starting point.
 
-These counts must be interpreted carefully: malformed syntax in raw output masks downstream type errors, so a low initial error count does not necessarily mean a better compilable source tree.
+The latest candidate combines:
+- JADX as the base;
+- Vineflower for `StructureAudit` and `VanillaHeights`;
+- CFR for `LoadTrace`.
 
-Neither candidate passed the full Gradle build. No decompiler candidate was promoted to `src/main/java/`; the working tree remains unchanged.
+Vineflower's `StructureAudit` is then given explicit generic collection types based on its actual values and operations. This is a targeted source reconstruction: it preserves the algorithm and changes only erased local generic typing.
 
-JADX 1.5.7 successfully produced 236 Java files from the original mod JAR. Its first Gradle diagnostic did **not** reach javac: Maven Central returned HTTP 429 while Gradle resolved `com.google.code.gson:gson:2.10.1`. The repository now uses an additional Google-hosted Maven Central mirror and CI concurrency limits; the JADX compile check will be rerun before drawing conclusions about its source quality.
+The workflow builds the candidate and then a normal Gradle source set. It promotes and commits source only after both full `clean build` tasks pass. Until then, `src/main/java/` remains unchanged and is not considered restored.
 
-The official modern Cubism repository currently targets Minecraft 26.3/26.4 and Java 25; it has no 1.21.1 source branch. The CurseForge 1.21.1 release page describes the port as a temporary standalone build with untested mod compatibility. Therefore, the original 1.21.1 JAR remains the authoritative source of behavior and the baseline for this recovery.
+## Build and runtime verification
 
-## Build gate
-
-A decompiler candidate is not accepted based on raw javac error counts. It must pass:
-1. complete Java compilation against NeoForge 21.1.268;
-2. a normal Gradle clean build from `src/main/java/`;
-3. JAR packaging with the original metadata, resources and Mixin configs preserved;
-4. runtime launch without Sodium and with required Mixin configs applying.
-
-Only after these checks is it appropriate to move the project into a separate compatibility repository or begin Sodium integration.
-
-After successful compilation, the development client can be launched with:
+A successful Gradle build confirms Java compilation and JAR packaging. It does not by itself prove runtime launch or Mixin application. After the build succeeds, run the development client without Sodium, then inspect Mixin application before beginning compatibility work.
 
 ```bash
 ./gradlew runClient

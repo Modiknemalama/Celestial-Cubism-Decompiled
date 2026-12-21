@@ -1,4 +1,4 @@
-name: JADX Java decompiler comparison
+name: JADX-first source recovery
 
 on:
   push:
@@ -11,10 +11,10 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  compare:
+  recover:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -35,9 +35,14 @@ jobs:
           echo "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3  /tmp/jadx.zip" | sha256sum --check -
           mkdir -p /tmp/jadx-dist
           unzip -q /tmp/jadx.zip -d /tmp/jadx-dist
-          find /tmp/jadx-dist -maxdepth 3 -type f -path '*/bin/jadx' -print
 
-      - name: Decompile original mod JAR with JADX
+      - name: Download and verify CFR 0.152
+        shell: bash
+        run: |
+          curl -fL --retry 3 https://www.benf.org/other/cfr/cfr-0.152.jar -o /tmp/cfr.jar
+          echo "8a85ada8cec494121246805a5562b82b  /tmp/cfr.jar" | md5sum --check -
+
+      - name: Decompile original JAR with JADX
         shell: bash
         run: |
           JADX_LAUNCHER="$(find /tmp/jadx-dist -type f -path '*/bin/jadx' -print -quit)"
@@ -54,27 +59,64 @@ jobs:
             --output-dir-src jadx-source \
             original/celestial-cubism-0.4.12-3-alpha-neoforge.jar
           echo "JADX Java files: $(find jadx-source -type f -name '*.java' | wc -l)"
-          find jadx-source -type f -name '*.java' | sort | head -30
 
-      - name: Compile JADX output against NeoForge 21.1.268
-        id: compile
-        continue-on-error: true
-        run: ./gradlew --no-daemon clean compileJava -PsourceOverride=jadx-source
-
-      - name: Report JADX compile result
-        if: always()
+      - name: Decompile original JAR with CFR
         shell: bash
         run: |
-          echo "JADX compile step outcome: ${{ steps.compile.outcome }}"
-          if [ "${{ steps.compile.outcome }}" != "success" ]; then
-            echo "JADX output still requires source recovery; inspect the compile diagnostics."
-          fi
+          mkdir -p cfr-source
+          java -Xmx4G -jar /tmp/cfr.jar \
+            original/celestial-cubism-0.4.12-3-alpha-neoforge.jar \
+            --outputdir cfr-source \
+            --silent true
+          echo "CFR Java files: $(find cfr-source -type f -name '*.java' | wc -l)"
 
-      - name: Upload JADX source for review
+      - name: Decompile original JAR with Vineflower
+        shell: bash
+        run: |
+          mkdir -p vineflower-source
+          java -Xmx4G -jar tools/vineflower.jar \
+            --folder \
+            original/celestial-cubism-0.4.12-3-alpha-neoforge.jar \
+            vineflower-source
+          echo "Vineflower Java files: $(find vineflower-source -type f -name '*.java' | wc -l)"
+
+      - name: Prepare JADX-first hybrid source tree
+        run: python3 tools/prepare_jadx_sources.py jadx-source cfr-source vineflower-source
+
+      - name: Compile and package candidate hybrid
+        run: ./gradlew --no-daemon clean build -PsourceOverride=jadx-source
+
+      - name: Stage candidate in the standard Gradle source set
+        shell: bash
+        run: |
+          rm -rf src/main/java
+          mkdir -p src/main/java
+          cp -a jadx-source/. src/main/java/
+
+      - name: Verify the standard Gradle source set
+        run: ./gradlew --no-daemon clean build
+
+      - name: Upload prepared source candidates
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jadx-1.5.7-decompiled-sources
-          path: jadx-source
+          name: celestial-cubism-jadx-first-hybrid
+          path: |
+            jadx-source
+            cfr-source
+            vineflower-source
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Commit recovered sources after both builds pass
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/java
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore sources from validated JADX-first hybrid"
+            git push origin HEAD:restore/neoforge-1.21.1-build
+          else
+            echo "Recovered sources are already up to date."
+          fi
