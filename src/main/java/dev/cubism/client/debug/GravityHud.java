@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 public final class GravityHud {
@@ -45,7 +45,7 @@ public final class GravityHud {
       );
       NeoForge.EVENT_BUS
          .addListener(
-            (RegisterCommandsEvent var0x) -> var0x.getDispatcher()
+            (RegisterClientCommandsEvent var0x) -> var0x.getDispatcher()
                .register(
                   (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("cubegravity").executes(var0xx -> {
                            visible = !visible;
