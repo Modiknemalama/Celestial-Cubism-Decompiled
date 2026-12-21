@@ -129,3 +129,8 @@ The latest build passed `CubeSky` and exposed three malformed resource-cleanup b
 - the temporary properties output stream before the atomic file move.
 
 Planet validation, reserved storage-slot checks, the properties keys/content, the atomic-move fallback, and temporary-file deletion are unchanged. The next full build checks the whole working source tree again.
+
+
+## Runtime startup correction
+
+The full clean build succeeded on the checked-in source tree. The first client smoke test then found one startup-only issue in CubeNetworking.register(): an event-bus lambda with an unused argument was inferred as the abstract base Event. The original class-file descriptor identifies the intended event as ServerStoppedEvent; the working source now declares that exact event type. A new client smoke test is required to verify the fix.
