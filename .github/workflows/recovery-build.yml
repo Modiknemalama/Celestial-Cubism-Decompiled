@@ -1,32 +1,14 @@
 name: Recovery build
 
 on:
-  push:
-    branches:
-      - restore/**
-    paths:
-      - 'src/main/java/**'
-      - 'src/main/resources/**'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - 'gradle.properties'
-      - 'gradle/**'
-      - 'gradlew'
-  pull_request:
-    branches:
-      - restore/**
-    paths:
-      - 'src/main/java/**'
-      - 'src/main/resources/**'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - 'gradle.properties'
-      - 'gradle/**'
-      - 'gradlew'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: celest-cubism-source-recovery-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:

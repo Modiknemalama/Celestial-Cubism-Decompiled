@@ -1,12 +1,11 @@
 pluginManagement {
     repositories {
-        gradlePluginPortal()
-        // Google-hosted Maven Central mirror reduces transient 429 responses
-        // from repo.maven.apache.org in parallel CI jobs.
+        // Put Maven Central's Google-hosted mirror first for plugin transitives.
         maven {
             name = 'GoogleMavenCentralMirror'
             url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
         }
+        gradlePluginPortal()
         mavenCentral()
     }
 }
