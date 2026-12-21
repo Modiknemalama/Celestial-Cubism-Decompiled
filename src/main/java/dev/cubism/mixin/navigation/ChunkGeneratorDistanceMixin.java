@@ -38,10 +38,10 @@ public abstract class ChunkGeneratorDistanceMixin {
       }
 
       ChunkGeneratorStructureState var8 = var1.getChunkSource().getGeneratorState();
-      LinkedHashMap var9 = new LinkedHashMap();
-      ArrayList var10 = new ArrayList();
+      LinkedHashMap<RandomSpreadStructurePlacement, HashSet<Holder<Structure>>> var9 = new LinkedHashMap<>();
+      ArrayList<Holder<Structure>> var10 = new ArrayList<>();
 
-      for (Holder var11 : var2) {
+      for (Holder<Structure> var11 : var2) {
          for (StructurePlacement var13 : var8.getPlacementsForStructure(var11)) {
             if (var13 instanceof RandomSpreadStructurePlacement var15) {
                var9.computeIfAbsent(var15, var0 -> new HashSet<>()).add(var11);
