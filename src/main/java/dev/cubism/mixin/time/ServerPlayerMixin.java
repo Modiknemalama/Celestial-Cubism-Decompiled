@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class ServerPlayerMixin {
    @WrapMethod(method = "doTick")
    private void cubism$tickAtLocalTime(Operation<Void> var1) {
-      ServerPlayer var2 = (ServerPlayer)this;
+      ServerPlayer var2 = (ServerPlayer)(Object)this;
       CubeTime.at(var2.level(), var2.getX(), var2.getY(), var2.getZ(), () -> (Void)var1.call(new Object[0]));
    }
 
    @WrapMethod(method = "startSleepInBed")
    private Either<BedSleepingProblem, Unit> cubism$sleepAtLocalTime(BlockPos var1, Operation<Either<BedSleepingProblem, Unit>> var2) {
-      ServerPlayer var3 = (ServerPlayer)this;
+      ServerPlayer var3 = (ServerPlayer)(Object)this;
       return CubeTime.at(
          var3.level(), var1.getX() + 0.5, var1.getY() + 0.5, var1.getZ() + 0.5, () -> (Either<BedSleepingProblem, Unit>)var2.call(new Object[]{var1})
       );
