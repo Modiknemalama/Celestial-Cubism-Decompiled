@@ -32,7 +32,7 @@ public abstract class LocalPlayerMixin extends LivingEntity implements ItemAim.S
    @WrapMethod(method = "move")
    private void cubism$moveFromAirFrame(MoverType var1, Vec3 var2, Operation<Void> var3) {
       if (CubeFlight.inFrame()) {
-         CubeFlight.moveInFaceFrame((LocalPlayer)this, var2, var2x -> var3.call(new Object[]{var1, var2x}));
+         CubeFlight.moveInFaceFrame((LocalPlayer)(Object)this, var2, var2x -> var3.call(new Object[]{var1, var2x}));
       } else {
          var3.call(new Object[]{var1, var2});
       }
@@ -40,24 +40,24 @@ public abstract class LocalPlayerMixin extends LivingEntity implements ItemAim.S
 
    @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;add(DDD)Lnet/minecraft/world/phys/Vec3;"))
    private Vec3 cubism$flyUpInAirFrame(Vec3 var1, double var2, double var4, double var6, Operation<Vec3> var8) {
-      Vec3 var9 = CubeFlight.upInFrame((LocalPlayer)this, new Vec3(var2, var4, var6));
+      Vec3 var9 = CubeFlight.upInFrame((LocalPlayer)(Object)this, new Vec3(var2, var4, var6));
       return (Vec3)var8.call(new Object[]{var1, var9.x, var9.y, var9.z});
    }
 
    @Inject(method = "aiStep", at = @At("TAIL"))
    private void cubism$tickFlight(CallbackInfo var1) {
-      CubeFlight.tick((LocalPlayer)this);
-      DebugTrace.fall((LocalPlayer)this);
+      CubeFlight.tick((LocalPlayer)(Object)this);
+      DebugTrace.fall((LocalPlayer)(Object)this);
    }
 
    public void turn(double var1, double var3) {
-      if (!CubeFlight.turn((LocalPlayer)this, var1, var3)) {
+      if (!CubeFlight.turn((LocalPlayer)(Object)this, var1, var3)) {
          super.turn(var1, var3);
       }
    }
 
    public void moveRelative(float var1, Vec3 var2) {
-      LocalPlayer var3 = (LocalPlayer)this;
+      LocalPlayer var3 = (LocalPlayer)(Object)this;
       Quaternionf var4 = CubeFlight.spaceMoveFrame(var3);
       Vec3 var5 = var4 == null
          ? EntityMovementAccessor.cubism$getInputVector(var2, var1, CubeFlight.moveYaw(var3))
