@@ -111,8 +111,8 @@ public abstract class EntityMixin implements GravityEntityAccess, PillarMotionAc
 
    @Inject(method = "applyGravity", at = @At("HEAD"), cancellable = true)
    private void cubism$edgeGravity(CallbackInfo var1) {
-      SeamLayout var2 = SeamLayout.of((Entity)this);
-      Vec3 var3 = var2 == null ? null : SeamCrossing.spacePull(var2, (Entity)this);
+      SeamLayout var2 = SeamLayout.of((Entity)(Object)this);
+      Vec3 var3 = var2 == null ? null : SeamCrossing.spacePull(var2, (Entity)(Object)this);
       if (var3 != null) {
          this.setDeltaMovement(this.getDeltaMovement().add(var3.scale(this.getGravity())));
          var1.cancel();
@@ -128,21 +128,21 @@ public abstract class EntityMixin implements GravityEntityAccess, PillarMotionAc
 
    @Inject(method = "checkBelowWorld", at = @At("HEAD"), cancellable = true)
    private void cubism$lockedFallGoesOn(CallbackInfo var1) {
-      SeamLayout var2 = SeamLayout.of((Entity)this);
-      if (GravityLock.fallsOn((Entity)this) || var2 != null && var2.regionAt(Mth.floor(this.position.x), Mth.floor(this.position.z)) == SeamLayout.SPACE) {
+      SeamLayout var2 = SeamLayout.of((Entity)(Object)this);
+      if (GravityLock.fallsOn((Entity)(Object)this) || var2 != null && var2.regionAt(Mth.floor(this.position.x), Mth.floor(this.position.z)) == SeamLayout.SPACE) {
          var1.cancel();
       }
    }
 
    @Override
    public @Nullable Vec3 cubism$edgePull() {
-      SeamLayout var1 = SeamLayout.of((Entity)this);
+      SeamLayout var1 = SeamLayout.of((Entity)(Object)this);
       if (var1 == null) {
          return null;
       }
 
       int var2 = SeamInteraction.regionFace(var1, this.position.x, this.position.z);
-      if (this.onGround() || this.cubism$airStartFace < 0 || GravityLock.locked((Entity)this)) {
+      if (this.onGround() || this.cubism$airStartFace < 0 || GravityLock.locked((Entity)(Object)this)) {
          this.cubism$airStartFace = var2;
          return null;
       }
@@ -153,25 +153,25 @@ public abstract class EntityMixin implements GravityEntityAccess, PillarMotionAc
 
       Vec3 var3 = this.getBoundingBox().getCenter();
       Vec3 var4 = var1.gravity.airGravity(var3.x, var3.y, var3.z);
-      boolean var5 = var4 != null && !this.level.noCollision((Entity)this, this.getBoundingBox().expandTowards(var4.scale(3.0)));
+      boolean var5 = var4 != null && !this.level.noCollision((Entity)(Object)this, this.getBoundingBox().expandTowards(var4.scale(3.0)));
       return var5 ? null : var4;
    }
 
    @Unique
    private boolean cubism$onCurve() {
-      SeamLayout var1 = SeamLayout.of((Entity)this);
+      SeamLayout var1 = SeamLayout.of((Entity)(Object)this);
       return var1 != null && var1.inRoundedEdgeBand(Mth.floor(this.position.x), Mth.floor(this.position.z));
    }
 
    @ModifyReturnValue(method = "maxUpStep", at = @At("RETURN"))
    private float cubism$boatStepOnCurve(float var1) {
-      return this instanceof Boat && this.cubism$onCurve() ? Math.max(var1, 1.0F) : var1;
+      return (Object)this instanceof Boat && this.cubism$onCurve() ? Math.max(var1, 1.0F) : var1;
    }
 
    @Inject(method = "move", at = @At("HEAD"))
    private void cubism$rememberGround(MoverType var1, Vec3 var2, CallbackInfo var3) {
       this.cubism$wasOnGround = this.onGround();
-      Entity var4 = (Entity)this;
+      Entity var4 = (Entity)(Object)this;
       if (var1 == MoverType.SELF && !this.noPhysics && !this.isPassenger() && this.cubism$pillarMoveTick != var4.tickCount) {
          this.cubism$pillarMoveTick = var4.tickCount;
          SeamLayout var5 = SeamLayout.of(var4);
@@ -196,7 +196,7 @@ public abstract class EntityMixin implements GravityEntityAccess, PillarMotionAc
    private void cubism$stepDownOnCurve(MoverType var1, Vec3 var2, CallbackInfo var3) {
       if (var1 == MoverType.SELF && this.cubism$wasOnGround && !this.onGround() && !(var2.y > 0.0) && !this.noPhysics) {
          EntityMixin var5 = this;
-         if (this instanceof LivingEntity) {
+         if ((Object)this instanceof LivingEntity) {
             LivingEntity var4 = (LivingEntity)var5;
             if (!var4.isFallFlying()
                && !var4.onClimbable()
@@ -230,7 +230,7 @@ public abstract class EntityMixin implements GravityEntityAccess, PillarMotionAc
       )
    )
    private BlockHitResult cubism$pickAcrossSeams(Level var1, ClipContext var2, Operation<BlockHitResult> var3) {
-      SeamLayout var4 = SeamLayout.of((Entity)this);
+      SeamLayout var4 = SeamLayout.of((Entity)(Object)this);
       return var4 == null ? (BlockHitResult)var3.call(new Object[]{var1, var2}) : SeamInteraction.clip(var1, var4, var2);
    }
 
@@ -300,7 +300,7 @@ public abstract class EntityMixin implements GravityEntityAccess, PillarMotionAc
 
    @Unique
    private @Nullable Vec3 cubism$positionInRegionOf(double var1, double var3) {
-      SeamLayout var5 = SeamLayout.of((Entity)this);
+      SeamLayout var5 = SeamLayout.of((Entity)(Object)this);
       int[] var6 = var5 == null ? null : SeamInteraction.regionMotion(var5, this.position.x, this.position.z, var1, var3);
       return var6 == null ? null : SeamInteraction.move(var6, this.position);
    }
