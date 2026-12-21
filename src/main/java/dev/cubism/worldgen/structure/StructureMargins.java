@@ -105,13 +105,13 @@ public final class StructureMargins {
    public static @Nullable StructureStart settle(SeamLayout var0, Holder<Structure> var1, StructureStart var2) {
       StructureType var3 = ((Structure)var1.value()).type();
       if (var3 == StructureType.FORTRESS && var0.nether) {
-         List var10 = var2.getPieces();
+         List<StructurePiece> var10 = var2.getPieces();
          StructurePiece var11 = var10.stream().filter(var0x -> var0x.getType() == StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE).findFirst().orElse(null);
          return var11 != null && placeRoom(var0, var10, var11.getBoundingBox(), var2.getChunkPos(), 0, 0) ? var2 : null;
       } else if (var3 != StructureType.MINESHAFT && var3 != StructureType.STRONGHOLD) {
          return fits(var0, var1, var2) ? var2 : null;
       } else {
-         List var4 = var2.getPieces();
+         List<StructurePiece> var4 = var2.getPieces();
          BoundingBox var5 = StructurePiece.createBoundingBox(var4.stream());
          int var6 = var0.centerY + var0.innerBedrockRadius + 1;
          if (var3 == StructureType.MINESHAFT) {
@@ -122,7 +122,7 @@ public final class StructureMargins {
             StructurePiece var7 = var4.stream().filter(var0x -> var0x.getType() == StructurePieceType.STRONGHOLD_PORTAL_ROOM).findFirst().orElse(null);
             BoundingBox var8 = var7 == null ? null : var7.getBoundingBox();
             if (var8 != null && placeRoom(var0, var4, var8, var2.getChunkPos(), Math.max(0, var6 + 1 - var8.minY()), 53 - var8.maxY())) {
-               List var9 = var4.stream().filter(var3x -> {
+               List<StructurePiece> var9 = var4.stream().filter(var3x -> {
                   BoundingBox var4x = var3x.getBoundingBox();
                   return var3x == var7 || var4x.minY() > var6 && var4x.maxY() <= 53 && WholeRooms.inWedge(var0, var4x);
                }).toList();
