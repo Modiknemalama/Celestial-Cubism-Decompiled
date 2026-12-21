@@ -27,7 +27,7 @@ public abstract class GameEventMixin {
       at = @At("TAIL")
    )
    private void cubism$acrossSeams(Holder<GameEvent> var1, Vec3 var2, Context var3, CallbackInfo var4) {
-      SeamLayout var5 = SeamLayout.at((ServerLevel)this, Mth.floor(var2.x), Mth.floor(var2.z));
+      SeamLayout var5 = SeamLayout.at((ServerLevel)(Object)this, Mth.floor(var2.x), Mth.floor(var2.z));
       int var6 = var5 == null ? -1 : var5.regionAt(Mth.floor(var2.x), Mth.floor(var2.z));
       if (var6 >= 0 && var6 != SeamLayout.SPACE) {
          int var7 = ((GameEvent)var1.value()).notificationRadius() + 1;
