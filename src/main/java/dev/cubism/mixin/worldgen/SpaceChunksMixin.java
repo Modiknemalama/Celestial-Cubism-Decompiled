@@ -24,7 +24,7 @@ public abstract class SpaceChunksMixin {
    @Inject(method = "applyBiomeDecoration", at = @At("HEAD"), cancellable = true)
    private void cubism$noFeaturesInSpace(WorldGenLevel var1, ChunkAccess var2, StructureManager var3, CallbackInfo var4) {
       if (this.cubism$alternateGenerator(var2.getPos())) {
-         SeamLayout var5 = SeamLayout.of((ChunkGenerator)this);
+         SeamLayout var5 = SeamLayout.of((ChunkGenerator)(Object)this);
          ChunkPos var6 = var2.getPos();
          SeamLayout var7 = Objects.requireNonNull(var5).gridAt(var6.getMiddleBlockX(), var6.getMiddleBlockZ());
          CelestialWorlds.Definition var8 = var7.celestialDefinition();
@@ -57,7 +57,7 @@ public abstract class SpaceChunksMixin {
    }
 
    private boolean cubism$alternateGenerator(ChunkPos var1) {
-      SeamLayout var2 = SeamLayout.of((ChunkGenerator)this);
+      SeamLayout var2 = SeamLayout.of((ChunkGenerator)(Object)this);
       int var3 = var1.getMiddleBlockX();
       int var4 = var1.getMiddleBlockZ();
       return var2 != null && (var2.gridAt(var3, var4) != var2 || var2.emptyChunk(var1));
