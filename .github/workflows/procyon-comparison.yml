@@ -1,4 +1,4 @@
-name: CFR-first source recovery
+name: Decompiler hybrid comparison and source recovery
 
 on:
   push:
@@ -88,28 +88,50 @@ jobs:
           echo "Raw CFR compile: ${{ steps.cfr_compile.outcome }}"
           echo "Raw Vineflower compile: ${{ steps.vineflower_compile.outcome }}"
 
-      - name: Prepare CFR-first hybrid source tree
+      - name: Prepare CFR-first candidate
         run: python3 tools/prepare_hybrid_sources.py cfr-source procyon-source
 
-      - name: Build candidate hybrid source tree
+      - name: Build CFR-first candidate
+        id: cfr_candidate
+        continue-on-error: true
         run: ./gradlew --no-daemon clean build -PcfrSourceDir=cfr-source
 
-      - name: Stage recovered sources in the standard Gradle source set
+      - name: Prepare Procyon-first candidate
+        run: python3 tools/prepare_procyon_candidate.py procyon-source cfr-source procyon-candidate
+
+      - name: Build Procyon-first candidate
+        id: procyon_candidate
+        continue-on-error: true
+        run: ./gradlew --no-daemon clean build -PsourceOverride=procyon-candidate
+
+      - name: Stage a successful candidate in the standard Gradle source set
+        id: choose_candidate
         shell: bash
         run: |
           rm -rf src/main/java
           mkdir -p src/main/java
-          cp -a cfr-source/. src/main/java/
+          if [ "${{ steps.cfr_candidate.outcome }}" = "success" ]; then
+            echo "Selected CFR-first candidate."
+            cp -a cfr-source/. src/main/java/
+          elif [ "${{ steps.procyon_candidate.outcome }}" = "success" ]; then
+            echo "Selected Procyon-first candidate."
+            cp -a procyon-candidate/. src/main/java/
+          else
+            echo "Neither candidate compiled successfully."
+            exit 1
+          fi
 
       - name: Verify the standard Gradle source set
         run: ./gradlew --no-daemon clean build
 
-      - name: Upload prepared hybrid sources
+      - name: Upload source candidates
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: celestial-cubism-cfr-first-hybrid-sources
-          path: cfr-source
+          name: celestial-cubism-source-candidates
+          path: |
+            cfr-source
+            procyon-candidate
           if-no-files-found: warn
           retention-days: 7
 
@@ -120,7 +142,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Restore sources from CFR-first hybrid decompilation"
+            git commit -m "Restore sources from validated decompiler hybrid"
             git push origin HEAD:restore/neoforge-1.21.1-build
           else
             echo "Recovered sources are already up to date."
