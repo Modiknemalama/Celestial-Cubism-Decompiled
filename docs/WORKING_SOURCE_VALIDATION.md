@@ -89,3 +89,8 @@ The cache format and identity inputs are unchanged. The next build validates the
 ## Eighth recovery batch
 
 The latest build advanced past `PlanetMapCache` and found one remaining invalid `Throwable` cleanup block in `loot/ExtraItemSources.java`. Its resource reader now uses a typed `Optional<Resource>` and try-with-resources for the JSON reader. Invalid/unavailable data still returns `Optional.empty()`, parse diagnostics remain at debug level, and I/O/JSON parse failures retain the warning log path.
+
+
+## Ninth recovery batch
+
+The latest build passed `ExtraItemSources` and exposed two malformed cleanup blocks in `worldgen/PlanetMap.java`. Both binary map builders now wrap their existing `DataOutputStream` in try-with-resources. The 6-face, 65×65 sampling loops and all node-writing logic are unchanged; I/O failures still surface as `UncheckedIOException`. The output byte format is unchanged.
