@@ -10,6 +10,7 @@ import dev.cubism.worldgen.structure.CubeStructureSearch;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -38,7 +39,7 @@ public abstract class ChunkGeneratorDistanceMixin {
       }
 
       ChunkGeneratorStructureState var8 = var1.getChunkSource().getGeneratorState();
-      LinkedHashMap<RandomSpreadStructurePlacement, HashSet<Holder<Structure>>> var9 = new LinkedHashMap<>();
+      LinkedHashMap<RandomSpreadStructurePlacement, Set<Holder<Structure>>> var9 = new LinkedHashMap<>();
       ArrayList<Holder<Structure>> var10 = new ArrayList<>();
 
       for (Holder<Structure> var11 : var2) {
