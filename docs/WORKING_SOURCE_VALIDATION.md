@@ -99,3 +99,8 @@ The latest build passed `ExtraItemSources` and exposed two malformed cleanup blo
 ## Tenth recovery batch
 
 The latest build passed `PlanetMap` and exposed two malformed cleanup blocks in `client/ClientConfig.java`. The client properties reader and writer now use try-with-resources while preserving the previous defaults, the `showStorageLine` initialization behavior, and the existing properties-file comment.
+
+
+## Eleventh recovery batch
+
+The latest build passed `PlanetMap` and exposed one malformed resource-cleanup block in `client/render/EndPillarRenderer.java`. The mesh builder now closes `MeshData` and `ByteBufferBuilder` with nested `finally` blocks. The existing face geometry, triangle indices, obsidian-neighbour mask, texture lookup, vertex upload, and draw count are unchanged.
