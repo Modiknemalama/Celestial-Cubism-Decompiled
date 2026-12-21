@@ -35,6 +35,10 @@ import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -73,8 +77,8 @@ public class CubismMod {
    }
 
    public CubismMod(IEventBus var1) {
-      var1.addListener(
-         var0 -> var0.register(Registries.FEATURE, var0x -> var0x.register(ResourceLocation.fromNamespaceAndPath("cubism", "core_cavern"), new CoreCavern()))
+      var1.addListener((RegisterEvent var0) ->
+         var0.register(Registries.FEATURE, var0x -> var0x.register(ResourceLocation.fromNamespaceAndPath("cubism", "core_cavern"), new CoreCavern()))
       );
       CoreBlocks.register(var1);
       CubismExtended.register(var1);
@@ -84,7 +88,7 @@ public class CubismMod {
       if (StructureAudit.ENABLED) {
          NeoForge.EVENT_BUS
             .addListener(
-               var0 -> var0.getDispatcher()
+               (RegisterCommandsEvent var0) -> var0.getDispatcher()
                   .register(
                      (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("cubeaudit")
                               .requires(var0x -> var0x.hasPermission(2)))
@@ -97,7 +101,7 @@ public class CubismMod {
             );
       }
 
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((ChunkEvent.Load var0) -> {
          LevelAccessor var2;
          if ((var2 = var0.getLevel()) instanceof ServerLevel) {
             ServerLevel var1x = (ServerLevel)var2;
@@ -110,7 +114,7 @@ public class CubismMod {
             }
          }
       });
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post var0) -> {
          Level var2;
          if ((var2 = var0.getLevel()) instanceof ServerLevel) {
             ServerLevel var1x = (ServerLevel)var2;
