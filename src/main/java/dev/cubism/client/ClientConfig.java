@@ -35,74 +35,29 @@ public final class ClientConfig {
       store(PROPERTIES);
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private static Properties read() {
-      Properties var0 = new Properties();
+      Properties properties = new Properties();
       if (Files.exists(FILE)) {
-         try {
-            Throwable var1 = null;
-            Object var2 = null;
-
-            try {
-               BufferedReader var3 = Files.newBufferedReader(FILE);
-
-               try {
-                  var0.load(var3);
-               } finally {
-                  if (var3 != null) {
-                     var3.close();
-                  }
-               }
-            } catch (Throwable var11) {
-               if (var1 == null) {
-                  var1 = var11;
-               } else if (var1 != var11) {
-                  var1.addSuppressed(var11);
-               }
-
-               throw var1;
-            }
-         } catch (IOException var12) {
-            return var0;
+         try (BufferedReader reader = Files.newBufferedReader(FILE)) {
+            properties.load(reader);
+         } catch (IOException exception) {
+            return properties;
          }
       }
 
-      if (var0.getProperty("showStorageLine") == null) {
-         var0.setProperty("showStorageLine", "false");
-         store(var0);
+      if (properties.getProperty(SHOW_STORAGE_LINE) == null) {
+         properties.setProperty(SHOW_STORAGE_LINE, "false");
+         store(properties);
       }
 
-      return var0;
+      return properties;
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   private static void store(Properties var0) {
-      try {
-         Throwable var1 = null;
-         Object var2 = null;
-
-         try {
-            BufferedWriter var3 = Files.newBufferedWriter(FILE);
-
-            try {
-               var0.store(var3, "Cubism client options. showStorageLine: show the storage position on the F3 screen. edgeCameraTilt: true or false.");
-            } finally {
-               if (var3 != null) {
-                  var3.close();
-               }
-            }
-         } catch (Throwable var11) {
-            if (var1 == null) {
-               var1 = var11;
-            } else if (var1 != var11) {
-               var1.addSuppressed(var11);
-            }
-
-            throw var1;
-         }
-      } catch (IOException var12) {
+   private static void store(Properties properties) {
+      try (BufferedWriter writer = Files.newBufferedWriter(FILE)) {
+         properties.store(writer, "Cubism client options. showStorageLine: show the storage position on the F3 screen. edgeCameraTilt: true or false.");
+      } catch (IOException ignored) {
       }
    }
+
 }
