@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "cubism:gravity_stone",
+    "cubism:fractured_gravity_stone",
+    "cubism:gravity_core",
+    "cubism:stabilised_gravity_inducer",
+    "cubism:lunar_stone",
+    "cubism:lunar_basalt",
+    "cubism:ilmenite_ore",
+    "cubism:lunar_bricks",
+    "cubism:titanium_block",
+    "cubism:martian_sandstone",
+    "cubism:martian_stone",
+    "cubism:martian_basalt",
+    "cubism:hematite_ore"
+  ]
+}

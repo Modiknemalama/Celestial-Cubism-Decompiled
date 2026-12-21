@@ -1,0 +1,36 @@
+{
+  "storage_slot": 3,
+  "radius": 192,
+  "rounding": 56,
+  "orbit": {
+    "parent": "minecraft:sun",
+    "earth_orbit_scale": 2.23,
+    "period_ticks": 7710000,
+    "phase_degrees": 153,
+    "inclination_degrees": 5,
+    "rotation_ticks": 28000
+  },
+  "gravity": 0.61,
+  "gravity_range": 15500,
+  "noise_settings": "minecraft:overworld",
+  "biome_source": {
+    "type": "minecraft:fixed",
+    "biome": "cubism:brine_ocean"
+  },
+  "atmosphere": {
+    "color": 8957152,
+    "density": 0.29,
+    "height": 106,
+    "clouds": false
+  },
+  "terrain": {
+    "surface": "minecraft:snow_block",
+    "subsurface": "minecraft:packed_ice",
+    "foundation": "minecraft:deepslate",
+    "ice_shelf": {
+      "plate_size": 84,
+      "ice_thickness": 20,
+      "ocean_depth": 58
+    }
+  }
+}

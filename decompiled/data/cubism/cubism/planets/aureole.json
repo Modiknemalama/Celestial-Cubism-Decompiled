@@ -1,0 +1,46 @@
+{
+  "storage_slot": 32,
+  "radius": 256,
+  "rounding": 80,
+  "polar_scale": 0.78,
+  "orbit": {
+    "earth_orbit_scale": 2.3,
+    "period_ticks": 8360000,
+    "phase_degrees": 108,
+    "inclination_degrees": 5,
+    "rotation_ticks": 28500
+  },
+  "gravity": 0.85,
+  "gravity_range": 14000,
+  "noise_settings": "minecraft:overworld",
+  "biome_source": {
+    "type": "minecraft:fixed",
+    "biome": "minecraft:desert"
+  },
+  "atmosphere": {
+    "color": 14739632,
+    "density": 0.25,
+    "height": 112
+  },
+  "terrain": {
+    "surface": "minecraft:sandstone",
+    "subsurface": "minecraft:smooth_sandstone",
+    "foundation": "minecraft:terracotta",
+    "noise": {
+      "amplitude": 26.0,
+      "wavelength": 63.0
+    },
+    "craters": [
+      {"face": 0, "x": -65, "z": 46, "radius": 63, "depth": 22, "rim": 7},
+      {"face": 1, "x": 38, "z": -38, "radius": 71, "depth": 27, "rim": 5},
+      {"face": 3, "x": -61, "z": 39, "radius": 51, "depth": 19, "rim": 4},
+      {"face": 4, "x": 40, "z": 45, "radius": 66, "depth": 23, "rim": 6}
+    ]
+  },
+  "rings": {
+    "inner_radius": 1.65,
+    "outer_radius": 2.95,
+    "tilt_degrees": 24.0,
+    "color": 14468517
+  }
+}

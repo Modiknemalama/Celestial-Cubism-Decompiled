@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "cubism"
+version = "0.4.0-alpha.12-neoforge-preview.3"
+displayName = "Celestial Cubism"
+authors = "Coolpick (original Cubism), Celestial Cubism contributors"
+description = "Cubism and its celestial expansion, bundled as one mod."
+logoFile = "assets/cubism/icon.png"
+
+[[dependencies.cubism]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.268,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.cubism]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "cubism.mixins.json"
+
+[[mixins]]
+config = "cubism.client.mixins.json"

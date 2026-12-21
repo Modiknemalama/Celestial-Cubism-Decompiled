@@ -1,0 +1,46 @@
+{
+  "storage_slot": 0,
+  "radius": 128,
+  "rounding": 8,
+  "orbit": {
+    "parent": "minecraft:sun",
+    "earth_orbit_scale": 1.52,
+    "period_ticks": 4512000,
+    "phase_degrees": 35,
+    "inclination_degrees": 2,
+    "rotation_ticks": 24600
+  },
+  "gravity": 0.38,
+  "gravity_range": 12000,
+  "noise_settings": "minecraft:overworld",
+  "biome_source": {
+    "type": "minecraft:fixed",
+    "biome": "cubism:martian_dunes"
+  },
+  "atmosphere": {
+    "color": 16757117,
+    "density": 0.28,
+    "height": 96,
+    "clouds": false
+  },
+  "terrain": {
+    "surface": "cubism:martian_sand",
+    "subsurface": "cubism:martian_sandstone",
+    "foundation": "cubism:martian_stone",
+    "craters": [
+      {"face": 0, "x": -45, "z": 30, "radius": 42, "depth": 22, "rim": 6},
+      {"face": 0, "x": 55, "z": -49, "radius": 21, "depth": 12, "rim": 4},
+      {"face": 0, "x": 33, "z": 62, "radius": 15, "depth": 8, "rim": 2},
+      {"face": 1, "x": 34, "z": 19, "radius": 51, "depth": 28, "rim": 7},
+      {"face": 1, "x": -68, "z": -53, "radius": 20, "depth": 10, "rim": 3},
+      {"face": 2, "x": -27, "z": -34, "radius": 44, "depth": 23, "rim": 6},
+      {"face": 2, "x": 61, "z": 45, "radius": 29, "depth": 15, "rim": 4},
+      {"face": 3, "x": 18, "z": -23, "radius": 59, "depth": 32, "rim": 8},
+      {"face": 3, "x": -73, "z": 64, "radius": 13, "depth": 7, "rim": 2},
+      {"face": 4, "x": -42, "z": -25, "radius": 48, "depth": 25, "rim": 7},
+      {"face": 4, "x": 54, "z": 56, "radius": 28, "depth": 16, "rim": 4},
+      {"face": 5, "x": 36, "z": 30, "radius": 38, "depth": 21, "rim": 6},
+      {"face": 5, "x": -51, "z": -50, "radius": 33, "depth": 18, "rim": 5}
+    ]
+  }
+}

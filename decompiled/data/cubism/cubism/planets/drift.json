@@ -1,0 +1,25 @@
+{
+  "storage_slot": 5,
+  "radius": 56,
+  "rounding": 55,
+  "orbit": {
+    "earth_orbit_scale": 2.2,
+    "eccentricity": 0.70,
+    "period_ticks": 7670000,
+    "phase_degrees": -29,
+    "inclination_degrees": 35,
+    "rotation_ticks": 24500
+  },
+  "gravity": 0.0,
+  "gravity_range": 1600,
+  "noise_settings": "minecraft:overworld",
+  "biome_source": {
+    "type": "minecraft:fixed",
+    "biome": "minecraft:frozen_peaks"
+  },
+  "terrain": {
+    "surface": "minecraft:tuff",
+    "subsurface": "minecraft:deepslate",
+    "foundation": "minecraft:deepslate"
+  }
+}

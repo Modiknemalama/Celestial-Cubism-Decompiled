@@ -1,0 +1,24 @@
+{
+  "storage_slot": 4,
+  "radius": 88,
+  "rounding": 87,
+  "orbit": {
+    "earth_orbit_scale": 1.27,
+    "period_ticks": 3435000,
+    "phase_degrees": -130,
+    "inclination_degrees": 14,
+    "rotation_ticks": 31500
+  },
+  "gravity": 0.0,
+  "gravity_range": 1600,
+  "noise_settings": "minecraft:overworld",
+  "biome_source": {
+    "type": "minecraft:fixed",
+    "biome": "minecraft:dripstone_caves"
+  },
+  "terrain": {
+    "surface": "minecraft:tuff",
+    "subsurface": "minecraft:deepslate",
+    "foundation": "minecraft:deepslate"
+  }
+}

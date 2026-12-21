@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DD",
+    "DD"
+  ],
+  "key": {
+    "D": {
+      "item": "cubism:moon_dust"
+    }
+  },
+  "result": {
+    "id": "cubism:lunar_bricks",
+    "count": 4
+  }
+}
