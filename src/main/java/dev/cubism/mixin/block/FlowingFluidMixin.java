@@ -103,7 +103,7 @@ public abstract class FlowingFluidMixin {
       if (!var1.isSource() && var1.getAmount() != 8) {
          SeamLayout var5 = SeamLayout.at(var2, var3);
          if (var5 != null && SeamInteraction.owner(var5, var3) == var3) {
-            FlowingFluid var6 = (FlowingFluid)(Object)this;
+            FlowingFluid var6 = (FlowingFluid)(Object)(Object)this;
             int var7 = var1.getAmount();
             Direction[] var11;
             int var10 = (var11 = Direction.values()).length;
