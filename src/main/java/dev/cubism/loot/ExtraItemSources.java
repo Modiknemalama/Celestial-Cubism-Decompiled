@@ -57,44 +57,18 @@ public final class ExtraItemSources {
       }
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   private static <T> Optional<T> read(ServerLevel var0, ResourceLocation var1, Codec<T> var2) {
-      Optional var3 = var0.getServer().getResourceManager().getResource(var1);
-      if (var3.isEmpty()) {
+   private static <T> Optional<T> read(ServerLevel level, ResourceLocation location, Codec<T> codec) {
+      Optional<Resource> resource = level.getServer().getResourceManager().getResource(location);
+      if (resource.isEmpty()) {
          return Optional.empty();
       }
 
-      try {
-         Throwable var4 = null;
-         Object var5 = null;
-
-         try {
-            BufferedReader var6 = ((Resource)var3.get()).openAsReader();
-
-            Optional var10000;
-            try {
-               RegistryOps var7 = var0.registryAccess().createSerializationContext(JsonOps.INSTANCE);
-               var10000 = var2.parse(var7, JsonParser.parseReader(var6))
-                  .resultOrPartial(var1x -> LOGGER.debug("Ignoring unavailable or invalid Cubism trade in {}: {}", var1, var1x));
-            } finally {
-               if (var6 != null) {
-                  var6.close();
-               }
-            }
-
-            return var10000;
-         } catch (Throwable var15) {
-            if (var4 == null) {
-               var4 = var15;
-            } else if (var4 != var15) {
-               var4.addSuppressed(var15);
-            }
-
-            throw var4;
-         }
-      } catch (IOException | JsonParseException var16) {
-         LOGGER.warn("Could not read Cubism trade resource {}", var1, var16);
+      try (BufferedReader reader = resource.get().openAsReader()) {
+         var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+         return codec.parse(ops, JsonParser.parseReader(reader))
+            .resultOrPartial(error -> LOGGER.debug("Ignoring unavailable or invalid Cubism trade in {}: {}", location, error));
+      } catch (IOException | JsonParseException exception) {
+         LOGGER.warn("Could not read Cubism trade resource {}", location, exception);
          return Optional.empty();
       }
    }
