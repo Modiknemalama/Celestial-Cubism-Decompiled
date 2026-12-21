@@ -630,7 +630,7 @@ public final class CubeSky {
       if (planetMeshesVisible && var6 != null && var7 != null) {
          cameraPose.toLocal(spaceCamera);
          SolarSystem var8 = var6.gravity.solarSystem(orbitTicks);
-         List var9 = Stream.concat(Stream.of(var8.home()), var8.companions().stream())
+         List<CelestialBody> var9 = Stream.concat(Stream.of(var8.home()), var8.companions().stream())
             .filter(var0x -> !var0x.id().equals("sun"))
             .sorted(Comparator.<CelestialBody>comparingDouble(var0x -> cameraPose.toSpace(var0x.center()).distanceToSqr(spaceCamera)).reversed())
             .toList();
