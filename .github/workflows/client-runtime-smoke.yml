@@ -1,0 +1,95 @@
+name: Client runtime smoke test
+
+on:
+  push:
+    branches:
+      - restore/**
+    paths:
+      - 'docs/RUNTIME_VALIDATION.md'
+      - 'src/main/java/**'
+      - 'src/main/resources/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradlew'
+      - 'gradle/wrapper/**'
+  workflow_dispatch:
+
+concurrency:
+  group: celest-cubism-client-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  client-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install headless display and software OpenGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0
+
+      - name: Build the mod JAR
+        run: ./gradlew --no-daemon clean build
+
+      - name: Verify mod JAR contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          jars=(build/libs/*.jar)
+          if [ "${#jars[@]}" -ne 1 ]; then
+            printf 'Expected exactly one mod JAR, found %s\n' "${#jars[@]}"
+            printf '%s\n' "${jars[@]}"
+            exit 1
+          fi
+          jar tf "${jars[0]}" > /tmp/celestial-cubism-jar-contents.txt
+          grep -Fx 'cubism.mixins.json' /tmp/celestial-cubism-jar-contents.txt
+          grep -Fx 'cubism.client.mixins.json' /tmp/celestial-cubism-jar-contents.txt
+          grep -Fx 'META-INF/neoforge.mods.toml' /tmp/celestial-cubism-jar-contents.txt
+          grep -Fx 'dev/cubism/CubismMod.class' /tmp/celestial-cubism-jar-contents.txt
+          echo "Verified mod JAR: ${jars[0]}"
+
+      - name: Upload built mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: celestial-cubism-neoforge-1.21.1
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Launch Minecraft client and validate Mixin startup
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=INT --kill-after=20s 240s \
+            xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 \
+            ./gradlew --no-daemon runClient 2>&1 | tee client-smoke.log
+          status=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ] && [ "$status" -ne 130 ]; then
+            echo "Client exited unexpectedly with status $status"
+            exit "$status"
+          fi
+
+          if grep -E 'MixinApplyError|MixinTransformerError|InvalidMixinException|ModLoadingException|NoClassDefFoundError|ClassNotFoundException|Crash report saved|Failed to start Minecraft' client-smoke.log; then
+            echo "Detected a Minecraft or Mixin startup failure."
+            exit 1
+          fi
+
+          grep -F 'Compatibility level set to JAVA_21' client-smoke.log
+          grep -Eq 'ModLauncher running|Setting user:|Loading Minecraft' client-smoke.log
+          echo "Client launched and Mixin configuration reached Java 21 compatibility."
