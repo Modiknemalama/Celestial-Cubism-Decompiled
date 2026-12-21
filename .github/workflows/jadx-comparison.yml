@@ -1,0 +1,76 @@
+name: JADX Java decompiler comparison
+
+on:
+  push:
+    branches:
+      - restore/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download and verify JADX 1.5.7
+        shell: bash
+        run: |
+          curl -fL --retry 3 \
+            https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip \
+            -o /tmp/jadx.zip
+          echo "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3  /tmp/jadx.zip" | sha256sum --check -
+          mkdir -p /tmp/jadx-dist
+          unzip -q /tmp/jadx.zip -d /tmp/jadx-dist
+          find /tmp/jadx-dist -maxdepth 3 -type f -path '*/bin/jadx' -print
+
+      - name: Decompile original mod JAR with JADX
+        shell: bash
+        run: |
+          JADX_LAUNCHER="$(find /tmp/jadx-dist -type f -path '*/bin/jadx' -print -quit)"
+          if [ -z "$JADX_LAUNCHER" ]; then
+            echo "JADX launcher not found in release archive."
+            exit 1
+          fi
+          chmod +x "$JADX_LAUNCHER"
+          mkdir -p jadx-source
+          "$JADX_LAUNCHER" \
+            --show-bad-code \
+            --no-res \
+            --threads-count 4 \
+            --output-dir-src jadx-source \
+            original/celestial-cubism-0.4.12-3-alpha-neoforge.jar
+          echo "JADX Java files: $(find jadx-source -type f -name '*.java' | wc -l)"
+          find jadx-source -type f -name '*.java' | sort | head -30
+
+      - name: Compile JADX output against NeoForge 21.1.268
+        id: compile
+        continue-on-error: true
+        run: ./gradlew --no-daemon clean compileJava -PsourceOverride=jadx-source
+
+      - name: Report JADX compile result
+        if: always()
+        shell: bash
+        run: |
+          echo "JADX compile step outcome: ${{ steps.compile.outcome }}"
+          if [ "${{ steps.compile.outcome }}" != "success" ]; then
+            echo "JADX output still requires source recovery; inspect the compile diagnostics."
+          fi
+
+      - name: Upload JADX source for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jadx-1.5.7-decompiled-sources
+          path: jadx-source
+          if-no-files-found: warn
+          retention-days: 7
