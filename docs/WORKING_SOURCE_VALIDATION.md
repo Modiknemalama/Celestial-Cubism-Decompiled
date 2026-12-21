@@ -38,3 +38,18 @@ The current working source tree received another compile-oriented repair batch:
 - Restored Celestial-only source constructs that Vineflower emitted incorrectly, including the `CelestialWorlds.Definition` constructor parameters, `PlanetDefinition.Rings` codec type, and concrete planet-resource types.
 
 These edits are limited to source typing, event signatures, and decompiler reconstruction. The original JAR, extracted class files, raw Vineflower baseline, and game algorithms remain unchanged. The next dedicated validation run will determine which compiler errors remain.
+
+
+## Third recovery batch
+
+The 70-error validation run predates this batch. The following targeted repairs have since been applied to the working source tree:
+
+- Added explicit `SavedData.Factory<>` type inference in `MoonOrbit`, `PlanetSurvey`, `HollowGravity`, `EndPlanet`, and `OrbitalPillars`.
+- Typed planet map generation against the common `ChunkGenerator` API; typed gravity mass maps, orbital-crystal hit lists, trace counter maps, and planet-view edge maps.
+- Restored concrete NeoForge 1.21.1 event classes for GUI-layer registration, client setup/render/unload, payload registration, player login, and command handling.
+- Corrected the inner `RenderSection` constructor to use its enclosing `SectionRenderDispatcher` instance.
+- Repaired additional Mixin target casts through `Object` where `this` or a local alias represents a transformed Minecraft target class.
+- Restored typed world-generation structures and Jigsaw generation metadata: `FoldedStarts`, `StructureMixin`, `JigsawStructureMixin`, `EnderDragonFightMixin`, and `ChunkGeneratorDistanceMixin`.
+- Restored generic inference in the `NoiseBasedChunkGenerator` codec builder and corrected `LevelMixin`'s `SignalGetter` default-method invocation.
+
+The dedicated validation workflow is being run again against the complete checked-in source tree. No successful full build has yet been confirmed.
