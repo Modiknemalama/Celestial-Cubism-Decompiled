@@ -30,15 +30,19 @@ NeoForge 20.2.84 and newer include MixinExtras. The original client Mixin config
 
 The original `neoforge.mods.toml` declares `cubism.mixins.json` and `cubism.client.mixins.json`; both are preserved. The original access transformer is passed to ModDevGradle from `src/main/resources/META-INF/accesstransformer.cfg`.
 
-## Decompiler comparison and current findings
+## Decompiler comparison
 
-The initial Vineflower-backed build configured NeoForge successfully but exposed widespread Java reconstruction errors, including lost collection/codec generic types, erased event parameter types, synthetic accessor references and malformed inner-class reconstruction.
+Three independent decompilers have been checked against the same NeoForge 21.1.268 / Java 21 compile classpath:
 
-CFR 0.152 recovered most control-flow and type structure better in several files, but once its initial syntax errors were repaired, its compiler run exposed another set of errors involving generic codec inference, type-use annotations on nested types and raw collection/event types. The CFR-first hybrid has therefore **not** been promoted to `src/main/java/`.
+- Vineflower 1.12.0: many type/generic inference and Mixin/accessor reconstruction failures.
+- CFR 0.152: good in several control-flow-heavy classes, but generic codec inference and nested-type annotations fail across a wider set.
+- Procyon 0.6.0: 236 source files; its first compile pass reached only three syntax-problem files. CFR reconstructs two of those files cleanly and provides a better starting point for the third.
 
-A third independent diagnostic uses Procyon 0.6.0. Its release notes document fixes for catch/lambda variable reconstruction and support for newer Java constructs including switch expressions and records. Its output is compared against the same NeoForge 21.1.268 compile classpath.
+The current candidate therefore uses Procyon as the base and targeted CFR overlays for `PlanetMaterials`, `PlanetView` and `MoonOrbit`. The helper `tools/prepare_procyon_sources.py` applies these overlays and restores explicit generic/event parameter types in `MoonOrbit`.
 
-The next source-selection pass should choose the best decompiler output per file, rather than assuming a single decompiler is best for every class. No decompiler experiment writes into `decompiled/` or changes the original JAR.
+The recovery workflow is intentionally strict: it must build the temporary hybrid source tree, copy it into the standard `src/main/java` source set, build again without source overrides, and only then commit the recovered sources. Until both builds pass, the current working source tree is not replaced.
+
+The raw `decompiled/` directory and the original JAR are never modified by these experiments.
 
 ## Verification levels
 

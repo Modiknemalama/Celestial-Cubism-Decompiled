@@ -6,10 +6,10 @@ This repository preserves the raw decompilation and original mod archive while r
 
 - `original/` — original Celestial Cubism JAR.
 - `original-unpacked/` — exact extracted JAR contents, including original `.class` files.
-- `decompiled/` — untouched raw Vineflower 1.12.0 output; use it as a comparison baseline.
-- `src/main/java/` — working Java source tree; recovery uses CFR 0.152 with selected Vineflower fallbacks and targeted repairs.
+- `decompiled/` — untouched raw Vineflower 1.12.0 output.
+- `src/main/java/` — working Java source tree; it will be populated only after the Procyon/CFR hybrid passes both Gradle builds.
 - `src/main/resources/` — original mod resources in the conventional Gradle layout.
-- `tools/` — Vineflower and deterministic source-preparation tooling.
+- `tools/` — decompilers and deterministic source-preparation tooling.
 
 ## Recovery target
 
@@ -18,6 +18,6 @@ This repository preserves the raw decompilation and original mod archive while r
 - Java 21
 - Mod ID `cubism`
 
-All recovery work stays on `restore/neoforge-1.21.1-build`. The `main` branch remains the untouched raw-decompilation snapshot. The CFR workflow promotes sources into `src/main/java/` only after both candidate and standard-source Gradle builds pass.
+All recovery work stays on `restore/neoforge-1.21.1-build`. The `main` branch remains the untouched raw-decompilation snapshot.
 
-See [BUILD_RECOVERY.md](BUILD_RECOVERY.md) for toolchain details and the recovery process.
+See [BUILD_RECOVERY.md](BUILD_RECOVERY.md) for the comparison results and verification process.

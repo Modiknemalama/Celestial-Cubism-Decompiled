@@ -54,10 +54,13 @@ neoForge {
 }
 
 // Allows a diagnostic build against an alternative decompiler output without
-// touching the committed Vineflower working tree.
-def cfrSourceDir = providers.gradleProperty('cfrSourceDir')
-if (cfrSourceDir.isPresent()) {
-    sourceSets.main.java.setSrcDirs([file(cfrSourceDir.get())])
+// touching the committed working source tree. cfrSourceDir remains a legacy alias.
+def sourceOverride = providers.gradleProperty('sourceOverride')
+if (!sourceOverride.isPresent()) {
+    sourceOverride = providers.gradleProperty('cfrSourceDir')
+}
+if (sourceOverride.isPresent()) {
+    sourceSets.main.java.setSrcDirs([file(sourceOverride.get())])
 }
 
 tasks.withType(JavaCompile).configureEach {

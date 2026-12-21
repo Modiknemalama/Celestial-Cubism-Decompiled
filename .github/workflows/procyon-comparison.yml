@@ -1,4 +1,4 @@
-name: Procyon decompiler comparison
+name: Procyon/CFR hybrid source recovery
 
 on:
   push:
@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  compare:
+  recover:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -30,6 +30,12 @@ jobs:
             -o /tmp/procyon.jar
           echo "821da96012fc69244fa1ea298c90455ee4e021434bc796d3b9546ab24601b779  /tmp/procyon.jar" | sha256sum --check -
 
+      - name: Download and verify CFR 0.152
+        shell: bash
+        run: |
+          curl -fL --retry 3 https://www.benf.org/other/cfr/cfr-0.152.jar -o /tmp/cfr.jar
+          echo "8a85ada8cec494121246805a5562b82b  /tmp/cfr.jar" | md5sum --check -
+
       - name: Decompile original JAR with Procyon
         shell: bash
         run: |
@@ -38,27 +44,51 @@ jobs:
             original/celestial-cubism-0.4.12-3-alpha-neoforge.jar \
             -o procyon-source
           echo "Procyon Java files: $(find procyon-source -type f -name '*.java' | wc -l)"
-          find procyon-source -type f -name '*.java' | sort | head -30
 
-      - name: Compile Procyon output
-        id: compile
-        continue-on-error: true
-        run: ./gradlew --no-daemon clean compileJava -PcfrSourceDir=procyon-source
+      - name: Decompile original JAR with CFR for targeted overlays
+        shell: bash
+        run: |
+          mkdir -p cfr-source
+          java -Xmx4G -jar /tmp/cfr.jar \
+            original/celestial-cubism-0.4.12-3-alpha-neoforge.jar \
+            --outputdir cfr-source \
+            --silent true
+          echo "CFR Java files: $(find cfr-source -type f -name '*.java' | wc -l)"
 
-      - name: Upload Procyon source for review
+      - name: Prepare Procyon/CFR hybrid sources
+        run: python3 tools/prepare_procyon_sources.py procyon-source cfr-source
+
+      - name: Build candidate hybrid source tree
+        run: ./gradlew --no-daemon clean build -PsourceOverride=procyon-source
+
+      - name: Stage recovered sources in the standard Gradle source set
+        shell: bash
+        run: |
+          rm -rf src/main/java
+          mkdir -p src/main/java
+          cp -a procyon-source/. src/main/java/
+
+      - name: Verify the standard Gradle source set
+        run: ./gradlew --no-daemon clean build
+
+      - name: Upload prepared hybrid sources
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: procyon-decompiled-sources
+          name: celestial-cubism-procyon-cfr-hybrid-sources
           path: procyon-source
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Report Procyon compile result
-        if: always()
+      - name: Commit recovered sources after successful builds
         shell: bash
         run: |
-          echo "Procyon compile step outcome: ${{ steps.compile.outcome }}"
-          if [ "${{ steps.compile.outcome }}" != "success" ]; then
-            echo "Inspect the compile log and uploaded Procyon source artifact for the next recovery pass."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/java
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore Java sources from Procyon/CFR hybrid decompilation"
+            git push origin HEAD:restore/neoforge-1.21.1-build
+          else
+            echo "Recovered sources are already up to date."
           fi
