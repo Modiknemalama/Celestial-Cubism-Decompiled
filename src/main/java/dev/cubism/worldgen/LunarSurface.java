@@ -60,43 +60,19 @@ public final class LunarSurface {
       // $VF: Could not inline inconsistent finally blocks
       // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
       private static int[] load() {
-         try {
-            Throwable var0 = null;
-            Object var1 = null;
-
-            try {
-               InputStream var2 = LunarSurface.class.getResourceAsStream("/assets/cubism/textures/environment/lunar_surface.png");
-
-               int[] var10000;
-               try {
-                  if (var2 == null) {
-                     throw new IOException("Missing lunar surface map /assets/cubism/textures/environment/lunar_surface.png");
-                  }
-
-                  BufferedImage var3 = ImageIO.read(var2);
-                  if (var3 == null || var3.getWidth() != 256 || var3.getHeight() != 128) {
-                     throw new IOException("Invalid lunar surface map dimensions");
-                  }
-
-                  var10000 = var3.getRaster().getSamples(0, 0, 256, 128, 0, (int[])null);
-               } finally {
-                  if (var2 != null) {
-                     var2.close();
-                  }
-               }
-
-               return var10000;
-            } catch (Throwable var11) {
-               if (var0 == null) {
-                  var0 = var11;
-               } else if (var0 != var11) {
-                  var0.addSuppressed(var11);
-               }
-
-               throw var0;
+         try (InputStream input = LunarSurface.class.getResourceAsStream(MAP)) {
+            if (input == null) {
+               throw new IOException("Missing lunar surface map " + MAP);
             }
-         } catch (IOException var12) {
-            throw new UncheckedIOException(var12);
+
+            BufferedImage image = ImageIO.read(input);
+            if (image == null || image.getWidth() != WIDTH || image.getHeight() != HEIGHT) {
+               throw new IOException("Invalid lunar surface map dimensions");
+            }
+
+            return image.getRaster().getSamples(0, 0, WIDTH, HEIGHT, 0, (int[])null);
+         } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
          }
       }
    }
