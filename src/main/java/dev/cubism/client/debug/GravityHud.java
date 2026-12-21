@@ -40,6 +40,7 @@ public final class GravityHud {
    }
 
    public static void register(IEventBus var0) {
+      // The HUD command belongs to the client dispatcher, not server command registration.
       var0.addListener(
          (RegisterGuiLayersEvent var0x) -> var0x.registerBelow(VanillaGuiLayers.CHAT, ResourceLocation.fromNamespaceAndPath("cubism", "gravity_debug"), GravityHud::extract)
       );
