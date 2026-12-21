@@ -23,7 +23,7 @@ import net.minecraft.world.level.saveddata.SavedData.Factory;
 import net.minecraft.world.phys.Vec3;
 
 public final class HollowGravity extends SavedData {
-   private static final Factory<HollowGravity> FACTORY = new Factory(
+   private static final Factory<HollowGravity> FACTORY = new Factory<>(
       HollowGravity::new, (var0, var1) -> decode(ByteBuffer.wrap(var0.getByteArray("masses"))), DataFixTypes.SAVED_DATA_COMMAND_STORAGE
    );
    private static final double RANGE = 1600.0;
