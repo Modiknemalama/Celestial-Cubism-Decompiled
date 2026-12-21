@@ -55,32 +55,11 @@ public final class PlanetCatalog {
                var5.getNamespace(), var5.getPath().substring("cubism/planets".length() + 1, var5.getPath().length() - 5)
             );
 
-            try {
-               Throwable var7 = null;
-               Object var8 = null;
-
-               try {
-                  BufferedReader var9 = ((Resource)var3.getValue()).openAsReader();
-
-                  try {
-                     PlanetDefinition var10 = PlanetDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(var9)).getOrThrow();
-                     var2.add(CelestialWorlds.Definition.custom(var6, var10));
-                  } finally {
-                     if (var9 != null) {
-                        var9.close();
-                     }
-                  }
-               } catch (Throwable var18) {
-                  if (var7 == null) {
-                     var7 = var18;
-                  } else if (var7 != var18) {
-                     var7.addSuppressed(var18);
-                  }
-
-                  throw var7;
-               }
-            } catch (IOException | RuntimeException var19) {
-               throw new IllegalArgumentException("Invalid Cubism planet " + var6 + ": " + var19.getMessage(), var19);
+            try (BufferedReader reader = var3.getValue().openAsReader()) {
+               PlanetDefinition definition = PlanetDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)).getOrThrow();
+               var2.add(CelestialWorlds.Definition.custom(var6, definition));
+            } catch (IOException | RuntimeException exception) {
+               throw new IllegalArgumentException("Invalid Cubism planet " + var6 + ": " + exception.getMessage(), exception);
             }
          }
 
@@ -157,27 +136,8 @@ public final class PlanetCatalog {
 
       try {
          if (Files.exists(var2)) {
-            Throwable var4 = null;
-            Object var5 = null;
-
-            try {
-               InputStream var6 = Files.newInputStream(var2);
-
-               try {
-                  var3.load(var6);
-               } finally {
-                  if (var6 != null) {
-                     var6.close();
-                  }
-               }
-            } catch (Throwable var46) {
-               if (var4 == null) {
-                  var4 = var46;
-               } else if (var4 != var46) {
-                  var4.addSuppressed(var46);
-               }
-
-               throw var4;
+            try (InputStream input = Files.newInputStream(var2)) {
+               var3.load(input);
             }
          }
 
@@ -209,27 +169,8 @@ public final class PlanetCatalog {
             Path var50 = Files.createTempFile(var2.getParent(), "cubism-planets-", ".tmp");
 
             try {
-               Throwable var52 = null;
-               Object var53 = null;
-
-               try {
-                  OutputStream var54 = Files.newOutputStream(var50);
-
-                  try {
-                     var3.store(var54, "Reserved Cubism planet terrain storage");
-                  } finally {
-                     if (var54 != null) {
-                        var54.close();
-                     }
-                  }
-               } catch (Throwable var43) {
-                  if (var52 == null) {
-                     var52 = var43;
-                  } else if (var52 != var43) {
-                     var52.addSuppressed(var43);
-                  }
-
-                  throw var52;
+               try (OutputStream output = Files.newOutputStream(var50)) {
+                  var3.store(output, "Reserved Cubism planet terrain storage");
                }
 
                Files.move(var50, var2, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
