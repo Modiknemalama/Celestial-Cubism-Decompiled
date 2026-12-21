@@ -82,6 +82,7 @@ public class CubismClient {
       var1.addListener((FMLClientSetupEvent var1x) -> var1x.enqueueWork(this::onInitializeClient));
    }
 
+   // Keep each NeoForge listener bound to its concrete client-side event type.
    private void onInitializeClient() {
       LoadTrace.enabled = LoadTrace.enabled | ClientConfig.traceLoads;
       CubeSky.init();
