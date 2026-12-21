@@ -30,6 +30,8 @@ NeoForge 20.2.84 and newer include MixinExtras. The original client Mixin config
 
 The original `neoforge.mods.toml` declares `cubism.mixins.json` and `cubism.client.mixins.json`. The original access transformer is passed to ModDevGradle from `src/main/resources/META-INF/accesstransformer.cfg`.
 
+Maven dependencies are resolved through the Google-hosted Maven Central mirror first, with Maven Central as a fallback. The CI workflows share a concurrency group so full decompiler builds do not run concurrently and trigger rate limits.
+
 ## Decompiler comparison
 
 The original JAR was tested against the same NeoForge 21.1.268 / Java 21 classpath:
@@ -38,11 +40,11 @@ The original JAR was tested against the same NeoForge 21.1.268 / Java 21 classpa
 - CFR 0.152: 236 Java files; 16 syntax-related errors on the initial raw compile. Fixing those syntax faults exposed 581 errors in the CFR-first candidate.
 - Procyon 0.6.0: 236 Java files; 24 syntax-related errors on the initial raw compile. Replacing those three files with CFR output and restoring 36 public modifiers exposed 820 errors in the Procyon-first candidate.
 
-The counts must be interpreted carefully: malformed syntax in raw output masks downstream type errors, so a low initial error count does not necessarily mean a better compilable source tree.
+These counts must be interpreted carefully: malformed syntax in raw output masks downstream type errors, so a low initial error count does not necessarily mean a better compilable source tree.
 
 Neither candidate passed the full Gradle build. No decompiler candidate was promoted to `src/main/java/`; the working tree remains unchanged.
 
-The next diagnostic is JADX 1.5.7. Its current upstream README documents Java bytecode input for `.jar` and `.class` files. The `.github/workflows/jadx-comparison.yml` workflow decompiles the same original JAR, then runs the same NeoForge compile classpath. Its output is diagnostic only and is uploaded as a workflow artifact; it does not modify the working source tree.
+JADX 1.5.7 successfully produced 236 Java files from the original mod JAR. Its first Gradle diagnostic did **not** reach javac: Maven Central returned HTTP 429 while Gradle resolved `com.google.code.gson:gson:2.10.1`. The repository now uses an additional Google-hosted Maven Central mirror and CI concurrency limits; the JADX compile check will be rerun before drawing conclusions about its source quality.
 
 The official modern Cubism repository currently targets Minecraft 26.3/26.4 and Java 25; it has no 1.21.1 source branch. The CurseForge 1.21.1 release page describes the port as a temporary standalone build with untested mod compatibility. Therefore, the original 1.21.1 JAR remains the authoritative source of behavior and the baseline for this recovery.
 

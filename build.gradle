@@ -16,6 +16,11 @@ java {
 }
 
 repositories {
+    // Google-hosted Maven Central mirror is a fallback path for CI and local builds.
+    maven {
+        name = 'GoogleMavenCentralMirror'
+        url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+    }
     mavenCentral()
 }
 
