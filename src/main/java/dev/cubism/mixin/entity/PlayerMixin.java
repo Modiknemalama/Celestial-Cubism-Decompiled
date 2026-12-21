@@ -30,7 +30,7 @@ public abstract class PlayerMixin extends LivingEntity {
 
    @Inject(method = "tick", at = @At("TAIL"))
    private void cubism$bootsTick(CallbackInfo var1) {
-      GravityLock.tickBoots((Player)this);
+      GravityLock.tickBoots((Player)(Object)this);
    }
 
    @Inject(method = "canInteractWithBlock", at = @At("RETURN"), cancellable = true)
@@ -38,7 +38,7 @@ public abstract class PlayerMixin extends LivingEntity {
       SeamLayout var5 = var4.getReturnValueZ() ? null : SeamLayout.of(this);
       BlockPos var6 = var5 == null ? null : SeamInteraction.inRegionOf(var5, var1, this.getBlockX());
       if (var6 != null) {
-         double var7 = ((Player)this).blockInteractionRange() + var2;
+         double var7 = ((Player)(Object)this).blockInteractionRange() + var2;
          var4.setReturnValue(new AABB(var6).distanceToSqr(this.getEyePosition()) < var7 * var7);
       }
    }
@@ -47,7 +47,7 @@ public abstract class PlayerMixin extends LivingEntity {
    private void cubism$entityReachAcrossSeams(AABB var1, double var2, CallbackInfoReturnable<Boolean> var4) {
       AABB var5 = var4.getReturnValueZ() ? null : this.cubism$shownBox(var1);
       if (var5 != null) {
-         var4.setReturnValue(((Player)this).canInteractWithEntity(var5, var2));
+         var4.setReturnValue(((Player)(Object)this).canInteractWithEntity(var5, var2));
       }
    }
 
