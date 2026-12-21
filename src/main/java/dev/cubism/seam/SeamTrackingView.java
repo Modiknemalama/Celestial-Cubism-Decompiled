@@ -33,7 +33,7 @@ public record SeamTrackingView(
             var3.addTicket(CubismMod.SEAM_TICKET, var8, var4, var8);
          }
 
-         Object var12 = this.seamChunks;
+         LongSet var12 = this.seamChunks;
          int var6 = this.loadedRings(var1);
          SeamLayout var13 = SeamLayout.of(var2);
          if (var6 < this.base.viewDistance() && var13 != null) {
