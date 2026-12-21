@@ -119,3 +119,13 @@ The latest build passed `SolarView` and exposed one malformed cleanup block in `
 ## Fourteenth recovery batch
 
 The latest build passed `PlanetRings` and exposed one malformed cleanup block in `client/render/CubeSky.java`. The sky-box mesh builder now closes its `MeshData` and `ByteBufferBuilder` with nested `finally` blocks. The six cube sides, per-face corner positions, triangle order, vertex format, and upload path are retained.
+
+
+## Fifteenth recovery batch
+
+The latest build passed `CubeSky` and exposed three malformed resource-cleanup blocks in `cube/PlanetCatalog.java`. They are now standard try-with-resources blocks for:
+- planet JSON resource readers;
+- the saved `cubism-planets.properties` input stream;
+- the temporary properties output stream before the atomic file move.
+
+Planet validation, reserved storage-slot checks, the properties keys/content, the atomic-move fallback, and temporary-file deletion are unchanged. The next full build checks the whole working source tree again.
