@@ -107,7 +107,7 @@ public final class StructureVerifier {
             Object var9 = null;
 
             try {
-               Stream var10 = Files.walk(var1);
+               Stream<Path> var10 = Files.walk(var1);
 
                try {
                   var10.sorted(Comparator.reverseOrder()).forEach(var0x -> var0x.toFile().delete());
@@ -132,7 +132,7 @@ public final class StructureVerifier {
       Object var69 = null;
 
       try {
-         Stream var70 = Files.walk(var1);
+         Stream<Path> var70 = Files.walk(var1);
 
          try {
             var70.sorted(Comparator.reverseOrder()).forEach(var0x -> var0x.toFile().delete());
