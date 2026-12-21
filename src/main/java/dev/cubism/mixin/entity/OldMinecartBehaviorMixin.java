@@ -34,7 +34,7 @@ public abstract class OldMinecartBehaviorMixin {
 
    @Unique
    private boolean cubism$turned() {
-      AbstractMinecart var1 = (AbstractMinecart)this;
+      AbstractMinecart var1 = (AbstractMinecart)(Object)this;
       SeamLayout var2 = SeamLayout.of(var1);
       if (var2 == null) {
          return false;
@@ -46,7 +46,7 @@ public abstract class OldMinecartBehaviorMixin {
 
    @Inject(method = "moveAlongTrack", at = @At("HEAD"))
    private void cubism$turnedSlide(BlockPos var1, BlockState var2, CallbackInfo var3) {
-      AbstractMinecart var4 = (AbstractMinecart)this;
+      AbstractMinecart var4 = (AbstractMinecart)(Object)this;
       Block var6;
       if ((var6 = var2.getBlock()) instanceof BaseRailBlock) {
          BaseRailBlock var5 = (BaseRailBlock)var6;
