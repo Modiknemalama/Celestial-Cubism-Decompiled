@@ -25,7 +25,7 @@ public abstract class PlayerFlightMixin {
    private void cubism$travelInAirFrame(Vec3 var1, Operation<Void> var2) {
       PlayerFlightMixin var4 = this;
       if ((Object)this instanceof LocalPlayer) {
-         LocalPlayer var3 = (LocalPlayer)var4;
+         LocalPlayer var3 = (LocalPlayer)(Object)var4;
          SeamLayout var5 = CelestialTravel.coasts(var3) ? SeamLayout.of(var3) : null;
          if (var5 == null) {
             cubism$vanillaTravel(var3, var1, var2);
