@@ -18,7 +18,7 @@ public final class OrbitalPillars {
    private static final String TAG = "cubism.end_orbit";
    private static final String[] SLOTS = IntStream.range(0, 10).mapToObj(var0 -> "cubism.end_orbit." + var0).toArray(String[]::new);
    private static final String STATE_FILE = "cubism_equatorial_end_pillars";
-   private static final Factory<OrbitalPillars.State> STATE = new Factory(
+   private static final Factory<OrbitalPillars.State> STATE = new Factory<>(
       () -> new OrbitalPillars.State(false), (var0, var1) -> new OrbitalPillars.State(var0.getBoolean("initialized")), null
    );
 
