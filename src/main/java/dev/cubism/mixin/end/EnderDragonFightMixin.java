@@ -107,7 +107,7 @@ public abstract class EnderDragonFightMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;getDragons()Ljava/util/List;")
    )
    private List<? extends EnderDragon> cubism$arenaDragons(ServerLevel var1, Operation<List<? extends EnderDragon>> var2) {
-      List var3 = (List)var2.call(new Object[]{var1});
+      List<? extends EnderDragon> var3 = var2.call(new Object[]{var1});
       if (!this.cubism$planetFight()) {
          return var3;
       }
