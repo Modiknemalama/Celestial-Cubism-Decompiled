@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class FeaturePlacerMixin {
    @WrapMethod(method = "place")
    private boolean cubism$wholeOrNothing(WorldGenLevel var1, ChunkGenerator var2, RandomSource var3, BlockPos var4, Operation<Boolean> var5) {
-      Feature var6 = ((ConfiguredFeature)this).feature();
+      Feature var6 = ((ConfiguredFeature)(Object)this).feature();
       SeamLayout var7 = SeamLayout.at(var1.getLevel(), var4);
       if (var7 != null && var7.flat() != null && !(var6 instanceof SnowAndFreezeFeature) && !(var6 instanceof CoreCavern)) {
          return false;
