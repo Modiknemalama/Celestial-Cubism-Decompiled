@@ -13,6 +13,16 @@ CFR_OVERLAYS = (
     "dev/cubism/cube/MoonOrbit.java",
     "dev/cubism/cube/CelestialWorlds.java",
     "dev/cubism/debug/StructureAudit.java",
+    "dev/cubism/cube/IceShelfTerrain.java",
+    "dev/cubism/cube/SolarSystem.java",
+    "dev/cubism/loot/ExtraItemSources.java",
+    "dev/cubism/worldgen/CubeBiomeMap.java",
+    "dev/cubism/worldgen/CubeClimate.java",
+    "dev/cubism/worldgen/CubeSettings.java",
+    "dev/cubism/worldgen/FlatLayers.java",
+    "dev/cubism/worldgen/structure/CubeStructureMap.java",
+    "dev/cubism/worldgen/structure/CubeStructureSearch.java",
+    "dev/cubism/worldgen/structure/StructureVerifier.java",
 )
 
 VINEFLOWER_OVERLAYS = (
@@ -21,6 +31,7 @@ VINEFLOWER_OVERLAYS = (
     "dev/cubism/cube/SeamLayout.java",
     "dev/cubism/mixin/worldgen/ChunkGeneratorAccessor.java",
     "dev/cubism/mixin/block/BlockUpdateHoldMixin.java",
+    "dev/cubism/worldgen/PlanetMap.java",
 )
 
 DECLARATION = re.compile(
@@ -51,11 +62,7 @@ def overlay_files(target_root: Path, source_root: Path, paths: tuple[str, ...], 
 
 
 def propagate_public_modifiers(procyon: Path, cfr: Path) -> int:
-    """Restore public modifiers omitted by Procyon but present in CFR output.
-
-    Only declarations with one unambiguous counterpart (same kind and name)
-    in CFR are changed. Conflicting explicit private/protected modifiers abort.
-    """
+    """Restore public modifiers omitted by Procyon when CFR proves the declaration is public."""
     repaired = 0
     for target in procyon.rglob("*.java"):
         relative = target.relative_to(procyon)
@@ -96,58 +103,6 @@ def propagate_public_modifiers(procyon: Path, cfr: Path) -> int:
     return repaired
 
 
-def fix_moon_orbit(root: Path) -> None:
-    path = root / "dev/cubism/cube/MoonOrbit.java"
-    text = path.read_text(encoding="utf-8")
-    old_factory = (
-        'private static final SavedData.Factory<MoonOrbit> FACTORY = new SavedData.Factory('
-        '() -> new MoonOrbit(Clock.DEFAULT), '
-        '(compoundTag, provider) -> new MoonOrbit(new Clock(compoundTag.getLong("anchor_tick"), '
-        'compoundTag.getDouble("phase_ticks"), compoundTag.contains("speed") '
-        '? Math.clamp(compoundTag.getDouble("speed"), 0.0, 16.0) : 1.0)), '
-        'DataFixTypes.SAVED_DATA_COMMAND_STORAGE);'
-    )
-    new_factory = """private static final SavedData.Factory<MoonOrbit> FACTORY = new SavedData.Factory<>(
-            () -> new MoonOrbit(Clock.DEFAULT),
-            (CompoundTag compoundTag, HolderLookup.Provider provider) -> new MoonOrbit(new Clock(
-                    compoundTag.getLong("anchor_tick"),
-                    compoundTag.getDouble("phase_ticks"),
-                    compoundTag.contains("speed")
-                            ? Math.clamp(compoundTag.getDouble("speed"), 0.0, 16.0)
-                            : 1.0
-            )),
-            DataFixTypes.SAVED_DATA_COMMAND_STORAGE
-    );"""
-    text = replace_once(text, old_factory, new_factory, "MoonOrbit SavedData.Factory generic types")
-    text = replace_once(
-        text,
-        "import net.neoforged.neoforge.common.NeoForge;",
-        "import net.neoforged.neoforge.common.NeoForge;\n"
-        "import net.neoforged.neoforge.event.RegisterCommandsEvent;\n"
-        "import net.neoforged.neoforge.event.server.ServerStartedEvent;",
-        "MoonOrbit event imports",
-    )
-    text = replace_once(
-        text,
-        "NeoForge.EVENT_BUS.addListener(serverStartedEvent -> {",
-        "NeoForge.EVENT_BUS.addListener((ServerStartedEvent serverStartedEvent) -> {",
-        "MoonOrbit ServerStartedEvent listener type",
-    )
-    text = replace_once(
-        text,
-        "NeoForge.EVENT_BUS.addListener(registerCommandsEvent -> {",
-        "NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent registerCommandsEvent) -> {",
-        "MoonOrbit RegisterCommandsEvent listener type",
-    )
-    text = replace_once(
-        text,
-        "requires(commandSourceStack -> commandSourceStack.hasPermission(2))",
-        "requires((CommandSourceStack commandSourceStack) -> commandSourceStack.hasPermission(2))",
-        "MoonOrbit command source predicate type",
-    )
-    path.write_text(text, encoding="utf-8")
-
-
 def fix_planet_definition(root: Path) -> None:
     path = root / "dev/cubism/cube/PlanetDefinition.java"
     text = path.read_text(encoding="utf-8")
@@ -172,6 +127,24 @@ def fix_structure_audit(root: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def fix_planet_map(root: Path) -> None:
+    path = root / "dev/cubism/worldgen/PlanetMap.java"
+    text = path.read_text(encoding="utf-8")
+    text = replace_once(
+        text,
+        "import net.minecraft.server.level.ServerLevel;",
+        "import net.minecraft.server.level.ServerLevel;\nimport net.minecraft.world.level.chunk.ChunkGenerator;",
+        "PlanetMap ChunkGenerator import",
+    )
+    text = replace_once(
+        text,
+        "      Object var5 = var4 == null ? var0.getChunkSource().getGenerator() : var4.generator();",
+        "      ChunkGenerator var5 = var4 == null ? var0.getChunkSource().getGenerator() : var4.generator();",
+        "PlanetMap generator inferred type",
+    )
+    path.write_text(text, encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("procyon_root", nargs="?", type=Path, default=Path("procyon-source"))
@@ -188,20 +161,20 @@ def main() -> None:
     overlay_files(procyon, cfr, CFR_OVERLAYS, "CFR")
     overlay_files(procyon, vineflower, VINEFLOWER_OVERLAYS, "Vineflower")
 
-    fix_moon_orbit(procyon)
     fix_planet_definition(procyon)
     fix_structure_audit(procyon)
+    fix_planet_map(procyon)
     visibility_fixes = propagate_public_modifiers(procyon, cfr)
 
     count = len(list(procyon.rglob("*.java")))
     if count != 236:
         fail(f"expected 236 Java files after preparation, found {count}")
     print(f"Prepared three-decompiler hybrid source tree: {count} Java files")
-    print(f"CFR overlays: {', '.join(CFR_OVERLAYS)}")
-    print(f"Vineflower overlays: {', '.join(VINEFLOWER_OVERLAYS)}")
+    print(f"CFR overlays ({len(CFR_OVERLAYS)}): {', '.join(CFR_OVERLAYS)}")
+    print(f"Vineflower overlays ({len(VINEFLOWER_OVERLAYS)}): {', '.join(VINEFLOWER_OVERLAYS)}")
     print(f"Restored {visibility_fixes} public class/record modifiers from CFR declarations")
-    print("Manual repairs: MoonOrbit saved-data/event types; PlanetDefinition.Rings codec owner type; StructureAudit nested type annotation")
-
+    print("Manual repairs: PlanetDefinition.Rings codec owner type; StructureAudit nested type annotation; PlanetMap generator type")
+    
 
 if __name__ == "__main__":
     main()

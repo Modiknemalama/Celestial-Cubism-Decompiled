@@ -66,6 +66,8 @@ if (sourceOverride.isPresent()) {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
+    // Increase javac's default 100-error cap while recovering decompiled source.
+    options.compilerArgs.addAll(['-Xmaxerrs', '1000'])
 }
 
 tasks.named('jar', Jar).configure {
