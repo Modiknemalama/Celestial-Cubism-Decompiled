@@ -42,14 +42,14 @@ public final class PlanetCatalog {
    public static void load(MinecraftServer var0) {
       clear();
       if (CelestialWorlds.EXTENSION != null) {
-         Map var1 = var0.getResourceManager().listResources("cubism/planets", var0x -> var0x.getPath().endsWith(".json"));
+         Map<ResourceLocation, Resource> var1 = var0.getResourceManager().listResources("cubism/planets", var0x -> var0x.getPath().endsWith(".json"));
          if (var1.size() > 33) {
             throw new IllegalArgumentException("Cubism Extended supports up to 33 custom planets per world");
          }
 
-         ArrayList var2 = new ArrayList();
+         ArrayList<CelestialWorlds.Definition> var2 = new ArrayList<>();
 
-         for (Entry var3 : var1.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
+         for (Entry<ResourceLocation, Resource> var3 : var1.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
             ResourceLocation var5 = (ResourceLocation)var3.getKey();
             ResourceLocation var6 = ResourceLocation.fromNamespaceAndPath(
                var5.getNamespace(), var5.getPath().substring("cubism/planets".length() + 1, var5.getPath().length() - 5)
@@ -63,7 +63,7 @@ public final class PlanetCatalog {
                   BufferedReader var9 = ((Resource)var3.getValue()).openAsReader();
 
                   try {
-                     PlanetDefinition var10 = (PlanetDefinition)PlanetDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(var9)).getOrThrow();
+                     PlanetDefinition var10 = PlanetDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(var9)).getOrThrow();
                      var2.add(CelestialWorlds.Definition.custom(var6, var10));
                   } finally {
                      if (var9 != null) {
@@ -84,17 +84,17 @@ public final class PlanetCatalog {
             }
          }
 
-         List var20 = validate(var2);
+         List<CelestialWorlds.Definition> var20 = validate(var2);
          rememberStorage(var0, var20);
          serverPlanets = var20;
       }
    }
 
    public static List<CelestialWorlds.Definition> validate(List<CelestialWorlds.Definition> var0) {
-      ArrayList var1 = new ArrayList<>(CelestialWorlds.COMPANIONS);
-      HashMap var2 = new HashMap();
+      ArrayList<CelestialWorlds.Definition> var1 = new ArrayList<>(CelestialWorlds.COMPANIONS);
+      HashMap<ResourceLocation, CelestialWorlds.Definition> var2 = new HashMap<>();
       var1.forEach(var1x -> var2.put(var1x.id(), var1x));
-      HashSet var3 = new HashSet();
+      HashSet<Integer> var3 = new HashSet<>();
 
       for (CelestialWorlds.Definition var4 : var0) {
          ResourceLocation var6 = var4.id();
