@@ -38,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -141,7 +142,7 @@ public final class CubeNetworking {
             );
          }
       );
-      NeoForge.EVENT_BUS.addListener(var0x -> PlanetMap.clear());
+      NeoForge.EVENT_BUS.addListener((ServerStoppedEvent var0x) -> PlanetMap.clear());
       NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post var0x) -> {
          Level var2;
          if ((var2 = var0x.getLevel()) instanceof ServerLevel) {
