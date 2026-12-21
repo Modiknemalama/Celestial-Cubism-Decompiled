@@ -32,19 +32,19 @@ public abstract class EndCrystalMixin implements OrbitalCrystal {
 
    @Override
    public int cubism$orbitalSlot() {
-      return (Integer)((EndCrystal)this).getEntityData().get(cubism$SLOT);
+      return (Integer)((EndCrystal)(Object)this).getEntityData().get(cubism$SLOT);
    }
 
    @Override
    public void cubism$orbitalSlot(int var1) {
-      ((EndCrystal)this).getEntityData().set(cubism$SLOT, var1);
+      ((EndCrystal)(Object)this).getEntityData().set(cubism$SLOT, var1);
    }
 
    @Inject(method = "tick", at = @At("HEAD"))
    private void cubism$positionBeforeCombat(CallbackInfo var1) {
       int var2 = this.cubism$orbitalSlot();
       if (var2 >= 0) {
-         EndCrystal var3 = (EndCrystal)this;
+         EndCrystal var3 = (EndCrystal)(Object)this;
          SeamLayout var4 = SeamLayout.of(var3);
          if (var4 != null && var4.gridId().equals(EndPlanet.ID)) {
             var3.setPos(OrbitalPillars.position(var4, var2, var3.level().getGameTime()));
@@ -60,6 +60,6 @@ public abstract class EndCrystalMixin implements OrbitalCrystal {
       )
    )
    private boolean cubism$noFireTrail(Level var1, BlockPos var2, BlockState var3, Operation<Boolean> var4) {
-      return !OrbitalPillars.isOrbital((EndCrystal)this) && (Boolean)var4.call(new Object[]{var1, var2, var3});
+      return !OrbitalPillars.isOrbital((EndCrystal)(Object)this) && (Boolean)var4.call(new Object[]{var1, var2, var3});
    }
 }
