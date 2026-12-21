@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class WanderingTraderMixin {
    @Inject(method = "updateTrades", at = @At("TAIL"))
    private void cubism$addExtraItemTrades(CallbackInfo var1) {
-      WanderingTrader var2 = (WanderingTrader)this;
+      WanderingTrader var2 = (WanderingTrader)(Object)this;
       Level var4;
       if ((var4 = var2.level()) instanceof ServerLevel) {
          ServerLevel var3 = (ServerLevel)var4;
