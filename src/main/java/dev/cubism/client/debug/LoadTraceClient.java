@@ -146,7 +146,7 @@ public final class LoadTraceClient {
             }
 
             if (!COUNTS.isEmpty()) {
-               TreeMap var10 = new TreeMap();
+               TreeMap<String, Integer> var10 = new TreeMap<>();
                COUNTS.forEach((var1x, var2) -> var10.put(var1x, var2.getAndSet(0)));
                var10.values().removeIf(var0x -> var0x == 0);
                var7.append(" counts=").append(var10);
