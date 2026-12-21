@@ -33,6 +33,12 @@ MixinExtras is not added as a separate embedded dependency at this stage: NeoFor
 
 JSpecify 1.0.0 is a compile-only dependency for the `org.jspecify.annotations.Nullable` type-use annotations retained by Vineflower. It is not embedded in the working mod JAR, matching the original archive, which contains no nested JSpecify library.
 
+## Current decompilation finding
+
+The first Vineflower-backed Gradle build successfully configured NeoForge 21.1.268 and reached Java compilation after adding JSpecify. Compilation then exposed errors in the recovered source itself: raw generic types in collection/codec lambdas, erased event parameter types, synthetic accessor references, record reconstruction, and inner-class casts/constructors.
+
+These are not treated as NeoForge version mismatches yet. A separate CFR diagnostic workflow decompiles the original JAR into a temporary source tree and runs the same Java compilation against that output. It does not replace or modify the committed Vineflower baseline.
+
 ## First verification
 
 Run:
@@ -49,4 +55,4 @@ To launch the development client after compilation succeeds:
 ./gradlew runClient
 ```
 
-The `.github/workflows/recovery-build.yml` workflow runs the same clean build on pushes to this recovery branch.
+The `.github/workflows/recovery-build.yml` workflow runs the Vineflower source build on pushes to this recovery branch. The `.github/workflows/cfr-comparison.yml` workflow checks whether a second decompiler yields a more faithful, compilable source tree.

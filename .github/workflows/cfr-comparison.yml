@@ -1,0 +1,63 @@
+name: CFR decompiler comparison
+
+on:
+  push:
+    branches:
+      - restore/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download and verify CFR 0.152
+        shell: bash
+        run: |
+          curl -fL --retry 3 https://www.benf.org/other/cfr/cfr-0.152.jar -o /tmp/cfr.jar
+          echo "8a85ada8cec494121246805a5562b82b  /tmp/cfr.jar" | md5sum --check -
+
+      - name: Decompile the original mod with CFR
+        shell: bash
+        run: |
+          mkdir -p build/cfr-source
+          java -Xmx4G -jar /tmp/cfr.jar \
+            original/celestial-cubism-0.4.12-3-alpha-neoforge.jar \
+            --outputdir build/cfr-source \
+            --silent true
+          echo "CFR Java files: $(find build/cfr-source -type f -name '*.java' | wc -l)"
+          find build/cfr-source -type f -name '*.java' | sort | head -30
+
+      - name: Compile CFR output
+        id: compile
+        continue-on-error: true
+        run: ./gradlew --no-daemon clean compileJava -PcfrSourceDir=build/cfr-source
+
+      - name: Upload CFR source for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cfr-decompiled-sources
+          path: build/cfr-source
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Report CFR compile result
+        if: always()
+        shell: bash
+        run: |
+          echo "CFR compile step outcome: ${{ steps.compile.outcome }}"
+          if [ "${{ steps.compile.outcome }}" != "success" ]; then
+            echo "CFR output still needs source recovery; inspect the compile log and uploaded source artifact."
+          fi
