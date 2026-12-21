@@ -65,8 +65,31 @@ jobs:
             vineflower-source
           echo "Vineflower Java files: $(find vineflower-source -type f -name '*.java' | wc -l)"
 
+      - name: Compile raw Procyon output (diagnostic)
+        id: procyon_compile
+        continue-on-error: true
+        run: ./gradlew --no-daemon clean compileJava -PsourceOverride=procyon-source
+
+      - name: Compile raw CFR output (diagnostic)
+        id: cfr_compile
+        continue-on-error: true
+        run: ./gradlew --no-daemon clean compileJava -PcfrSourceDir=cfr-source
+
+      - name: Compile raw Vineflower output (diagnostic)
+        id: vineflower_compile
+        continue-on-error: true
+        run: ./gradlew --no-daemon clean compileJava -PsourceOverride=vineflower-source
+
       - name: Prepare three-decompiler hybrid sources
         run: python3 tools/prepare_procyon_sources.py procyon-source cfr-source vineflower-source
+
+      - name: Report raw decompiler diagnostics
+        if: always()
+        shell: bash
+        run: |
+          echo "Raw Procyon compile: ${{ steps.procyon_compile.outcome }}"
+          echo "Raw CFR compile: ${{ steps.cfr_compile.outcome }}"
+          echo "Raw Vineflower compile: ${{ steps.vineflower_compile.outcome }}"
 
       - name: Build candidate hybrid source tree
         run: ./gradlew --no-daemon clean build -PsourceOverride=procyon-source
