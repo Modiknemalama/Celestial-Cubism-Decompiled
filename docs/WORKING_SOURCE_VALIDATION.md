@@ -53,3 +53,13 @@ The 70-error validation run predates this batch. The following targeted repairs 
 - Restored generic inference in the `NoiseBasedChunkGenerator` codec builder and corrected `LevelMixin`'s `SignalGetter` default-method invocation.
 
 The dedicated validation workflow is being run again against the complete checked-in source tree. No successful full build has yet been confirmed.
+
+
+## Fourth recovery batch
+
+The latest full build reduced the source tree to two remaining compiler errors:
+
+- `cube/MarsTerrain.java`: replaced Vineflower's invalid synthetic `Throwable` suppression scaffolding in the atlas loader with a standard try-with-resources block. Missing/invalid image errors still become `UncheckedIOException`, and the input stream is always closed.
+- `mixin/navigation/ChunkGeneratorDistanceMixin.java`: declared the random-spread placement map values as `Set<Holder<Structure>>`, matching the exact parameter type of `CubeStructureSearch.nearest`; each set is still created as a `HashSet`.
+
+The next validation run checks these corrections against the entire working source tree.
