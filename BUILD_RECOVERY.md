@@ -17,12 +17,12 @@ Changes to working Java sources belong under `src/main/java/`; never modify the 
 - NeoForge: `21.1.268` (from the original mod metadata)
 - Java: `21`
 - Mod ID: `cubism`
-- Original mod metadata version: `0.4.0-alpha.12-neoforge-preview.3`
+- Original metadata version: `0.4.0-alpha.12-neoforge-preview.3`
 - Gradle Wrapper + ModDevGradle 2.0.151
 
 The game and NeoForge versions are intentionally not upgraded during source recovery.
 
-## Dependencies and resources
+## Compile-only dependency and resources
 
 JSpecify 1.0.0 is compile-only for the `org.jspecify.annotations.Nullable` annotations retained by the decompiler. It is not embedded in the resulting mod JAR; the original archive does not bundle JSpecify.
 
@@ -30,31 +30,44 @@ NeoForge 20.2.84 and newer include MixinExtras. The original client Mixin config
 
 The original `neoforge.mods.toml` declares `cubism.mixins.json` and `cubism.client.mixins.json`. The original access transformer is passed to ModDevGradle from `src/main/resources/META-INF/accesstransformer.cfg`.
 
-## Decompiler comparison and current source strategy
+## Full decompiler comparison
 
-All three tools are tested against the same original JAR and compile classpath:
+All three decompilers were run against the same original JAR and the same NeoForge 21.1.268 / Java 21 compile classpath. With javac's error limit raised to 1000, the full raw compile pass reported:
 
-- Vineflower 1.12.0 often retains recognizable structure, but loses useful local types in some methods.
-- CFR 0.152 commonly restores generic codec types, collection types and control flow better in several worldgen and loot classes, but has malformed output in a few try/finally-heavy methods.
-- Procyon 0.6.0 is useful as a broad baseline but omits some public modifiers and can lose generic type arguments in codec-heavy classes.
+| Decompiler | Java files | Compiler errors |
+|---|---:|---:|
+| CFR 0.152 | 236 | 16 |
+| Procyon 0.6.0 | 236 | 24 |
+| Vineflower 1.12.0 | 236 | 266 |
 
-The current candidate is per-file rather than relying on one decompiler globally. CFR is used for files where its independent compile check showed clean output, including the main codec/configuration/worldgen classes. Vineflower is used for structurally better files such as `PlanetDefinition`, `PlanetTerrain`, `SeamLayout`, the two selected Mixins and `PlanetMap`. The preparation script applies small explicit repairs only where the compiler identified a precise decompiler type loss.
+CFR is therefore the best starting point for this exact JAR and target classpath. Its 16 errors were isolated to eight files:
+- `PlanetMap.java`
+- `VanillaHeights.java`
+- `GravityHud.java`
+- `SeamTerrainRenderer.java`
+- `EndPillarRenderer.java`
+- `SolarView.java`
+- `CubeSky.java`
+- `BlockCollisionsMixin.java`
 
-The latest previous hybrid compile surfaced deeper errors in several Procyon-origin files. The current pass expands CFR overlays for these files and removes an incorrect manual patch to `MoonOrbit`, which is now taken directly from CFR. The Java compiler error cap is temporarily raised to 1000 so the next CI run can report the complete outstanding file set rather than stopping at the first 100 diagnostics.
+The corresponding Procyon 0.6.0 files compile cleanly in the independent Procyon pass. The current helper `tools/prepare_hybrid_sources.py` therefore starts from all 236 CFR files and overlays only these eight Procyon files. No manual source edits are applied in this first hybrid pass.
 
-All generated directories (`procyon-source/`, `cfr-source/`, `vineflower-source/`) are temporary. The helper does not edit `decompiled/`, `original-unpacked/` or the original JAR.
+The former Procyon-first experiment script is retained only as a deprecated historical diagnostic. It is no longer used by the build workflow.
+
+The compiler error limit remains temporarily raised to 1000 so later recovery passes will not hide errors behind javac's default 100-message cap.
 
 ## Build gate
 
 The recovery workflow must:
-1. decompile with all three tools;
-2. prepare the combined temporary source tree;
-3. pass `./gradlew --no-daemon clean build -PsourceOverride=procyon-source`;
-4. copy the candidate into the regular `src/main/java/` source set;
-5. pass a second ordinary `./gradlew --no-daemon clean build`;
-6. only then commit the recovered source tree.
+1. decompile the original JAR with CFR, Procyon and Vineflower;
+2. independently compile each raw decompiler output and record its diagnostics;
+3. prepare the CFR-first hybrid tree using the eight validated Procyon overlays;
+4. pass `./gradlew --no-daemon clean build -PcfrSourceDir=cfr-source`;
+5. copy the candidate into the regular `src/main/java/` source set;
+6. pass a second ordinary `./gradlew --no-daemon clean build`;
+7. only then commit the recovered source tree.
 
-Until both builds pass, `src/main/java/` remains the initial Vineflower working copy.
+Until both hybrid builds pass, `src/main/java/` remains the original Vineflower working copy.
 
 ## Verification levels
 

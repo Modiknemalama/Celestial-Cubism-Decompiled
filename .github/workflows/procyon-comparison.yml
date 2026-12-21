@@ -1,4 +1,4 @@
-name: Three-decompiler hybrid source recovery
+name: CFR-first source recovery
 
 on:
   push:
@@ -80,9 +80,6 @@ jobs:
         continue-on-error: true
         run: ./gradlew --no-daemon clean compileJava -PsourceOverride=vineflower-source
 
-      - name: Prepare three-decompiler hybrid sources
-        run: python3 tools/prepare_procyon_sources.py procyon-source cfr-source vineflower-source
-
       - name: Report raw decompiler diagnostics
         if: always()
         shell: bash
@@ -91,15 +88,18 @@ jobs:
           echo "Raw CFR compile: ${{ steps.cfr_compile.outcome }}"
           echo "Raw Vineflower compile: ${{ steps.vineflower_compile.outcome }}"
 
+      - name: Prepare CFR-first hybrid source tree
+        run: python3 tools/prepare_hybrid_sources.py cfr-source procyon-source
+
       - name: Build candidate hybrid source tree
-        run: ./gradlew --no-daemon clean build -PsourceOverride=procyon-source
+        run: ./gradlew --no-daemon clean build -PcfrSourceDir=cfr-source
 
       - name: Stage recovered sources in the standard Gradle source set
         shell: bash
         run: |
           rm -rf src/main/java
           mkdir -p src/main/java
-          cp -a procyon-source/. src/main/java/
+          cp -a cfr-source/. src/main/java/
 
       - name: Verify the standard Gradle source set
         run: ./gradlew --no-daemon clean build
@@ -108,8 +108,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: celestial-cubism-three-decompiler-hybrid-sources
-          path: procyon-source
+          name: celestial-cubism-cfr-first-hybrid-sources
+          path: cfr-source
           if-no-files-found: warn
           retention-days: 7
 
@@ -120,7 +120,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Restore Java sources from three-decompiler hybrid"
+            git commit -m "Restore sources from CFR-first hybrid decompilation"
             git push origin HEAD:restore/neoforge-1.21.1-build
           else
             echo "Recovered sources are already up to date."
