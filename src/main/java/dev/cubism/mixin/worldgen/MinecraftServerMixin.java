@@ -54,7 +54,7 @@ public abstract class MinecraftServerMixin {
 
    @Inject(method = "createLevels", at = @At("HEAD"))
    private void cubism$traceCreateLevels(CallbackInfo var1) {
-      PlanetCatalog.load((MinecraftServer)this);
+      PlanetCatalog.load((MinecraftServer)(Object)this);
       LoadTrace.event("server: createLevels start");
    }
 
