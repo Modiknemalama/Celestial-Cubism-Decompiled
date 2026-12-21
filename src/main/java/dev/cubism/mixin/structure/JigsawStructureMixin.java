@@ -55,7 +55,7 @@ public abstract class JigsawStructureMixin {
    private int cubism$startInBiome(
       HeightProvider var1, RandomSource var2, WorldGenerationContext var3, Operation<Integer> var4, @Local(argsOnly = true) GenerationContext var5
    ) {
-      if (((JigsawStructureAccessor)this).cubism$projectStartToHeightmap().isPresent()) {
+      if (((JigsawStructureAccessor)(Object)this).cubism$projectStartToHeightmap().isPresent()) {
          VanillaHeights var12 = (VanillaHeights)var3;
          SeamLayout var13 = var12.cubism$layout();
          var12.cubism$setLayout(null);
@@ -134,6 +134,6 @@ public abstract class JigsawStructureMixin {
 
    @Unique
    private @Nullable ResourceKey<Structure> cubism$key(GenerationContext var1) {
-      return (ResourceKey<Structure>)var1.registryAccess().registryOrThrow(Registries.STRUCTURE).getResourceKey((Structure)this).orElse(null);
+      return (ResourceKey<Structure>)var1.registryAccess().registryOrThrow(Registries.STRUCTURE).getResourceKey((Structure)(Object)this).orElse(null);
    }
 }
