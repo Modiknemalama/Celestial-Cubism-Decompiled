@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.Structure.GenerationContext;
@@ -115,10 +116,10 @@ public abstract class JigsawStructureMixin {
       int var16 = var13.centerY + var13.innerBedrockRadius + 1 + 8 + 1 + 4;
       int var17 = var13.surfaceY - 16;
       int var18 = var15 ? cubism$lift(var5.getY() - 25, var5.getY() + 17, var16, var17) : 0;
-      Optional var19 = (Optional)var12.call(new Object[]{var1, var2, var3, var4, var5.above(var18), var6, var7, var8, var9, var10, var11});
-      Optional var20 = var19.flatMap(var0 -> var0.generator().left());
+      Optional<GenerationStub> var19 = var12.call(new Object[]{var1, var2, var3, var4, var5.above(var18), var6, var7, var8, var9, var10, var11});
+      Optional<Consumer<StructurePiecesBuilder>> var20 = var19.flatMap(var0 -> var0.generator().left());
       return var20.isEmpty() ? var19 : Optional.of(new GenerationStub(((GenerationStub)var19.get()).position().below(var18), var3x -> {
-         ((Consumer)var20.get()).accept(var3x);
+         var20.get().accept(var3x);
          BoundingBox var4x = var3x.getBoundingBox();
          int var5x = cubism$lift(var4x.minY(), var4x.maxY(), var16, var17);
          if (var5x > 0) {
