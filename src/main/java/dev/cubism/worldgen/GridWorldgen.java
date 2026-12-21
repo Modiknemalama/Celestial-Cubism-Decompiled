@@ -44,7 +44,7 @@ public record GridWorldgen(NoiseBasedChunkGenerator generator, RandomState rando
          NoiseBasedChunkGenerator var8 = new NoiseBasedChunkGenerator(var7, var6);
          RandomState var9 = RandomState.create((NoiseGeneratorSettings)var6.value(), var2.lookupOrThrow(Registries.NOISE), var0.getSeed());
          ((CubeSettings.Holder)var8).cubism$setLayout(var3);
-         ((SeamRandomState)var9).cubism$enableSeams(var3);
+         ((SeamRandomState)(Object)var9).cubism$enableSeams(var3);
          GENERATORS.put(var3, new GridWorldgen(var8, var9, var0.getSeed()));
       }
    }
