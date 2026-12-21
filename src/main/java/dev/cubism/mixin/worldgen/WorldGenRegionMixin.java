@@ -88,7 +88,7 @@ public abstract class WorldGenRegionMixin {
 
          var5.setReturnValue(false);
       } else if (var6 != null) {
-         var6.accepted(var1, ((WorldGenRegion)this).getBlockState(var1));
+         var6.accepted(var1, ((WorldGenRegion)(Object)this).getBlockState(var1));
       }
    }
 }
