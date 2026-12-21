@@ -32,7 +32,7 @@ public abstract class ChunkGeneratorDistanceMixin {
    private @Nullable Pair<BlockPos, Holder<Structure>> cubism$searchInCube(
       ServerLevel var1, HolderSet<Structure> var2, BlockPos var3, int var4, boolean var5, Operation<Pair<BlockPos, Holder<Structure>>> var6
    ) {
-      SeamLayout var7 = SeamLayout.of((ChunkGenerator)this);
+      SeamLayout var7 = SeamLayout.of((ChunkGenerator)(Object)this);
       if (var7 == null) {
          return (Pair<BlockPos, Holder<Structure>>)var6.call(new Object[]{var1, var2, var3, var4, var5});
       }
@@ -84,7 +84,7 @@ public abstract class ChunkGeneratorDistanceMixin {
    }
 
    private double cubism$distance(Vec3i var1, Vec3i var2, Operation<Double> var3) {
-      SeamLayout var4 = SeamLayout.of((ChunkGenerator)this);
+      SeamLayout var4 = SeamLayout.of((ChunkGenerator)(Object)this);
       if (var4 != null) {
          double var5 = SeamPaths.distance(var4, Vec3.atCenterOf(var1), Vec3.atCenterOf(var2));
          if (var5 >= 0.0) {
