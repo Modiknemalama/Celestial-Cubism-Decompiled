@@ -30,7 +30,7 @@ public final class EndPlanet {
    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("cubism", "end");
    private static final String VISITED = "cubism.end_planet_visited";
    private static final String FIGHT_FILE = "cubism_end_planet_fight";
-   private static final Factory<EndPlanet.FightState> FIGHT = new Factory(
+   private static final Factory<EndPlanet.FightState> FIGHT = new Factory<>(
       () -> new EndPlanet.FightState(), (var0, var1) -> new EndPlanet.FightState((Data)Data.CODEC.parse(NbtOps.INSTANCE, var0).getOrThrow()), null
    );
 
