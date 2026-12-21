@@ -16,7 +16,7 @@ on:
 
 concurrency:
   group: celest-cubism-client-smoke-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
