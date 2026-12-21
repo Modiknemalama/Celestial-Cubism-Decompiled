@@ -31,7 +31,7 @@ public abstract class ChunkGeneratorStructureStateMixin {
 
    @ModifyReturnValue(method = "generateRingPositions", at = @At("RETURN"))
    private CompletableFuture<List<ChunkPos>> cubism$onePerFace(CompletableFuture<List<ChunkPos>> var1, @Local(argsOnly = true) Holder<StructureSet> var2) {
-      ChunkGeneratorStructureState var3 = (ChunkGeneratorStructureState)this;
+      ChunkGeneratorStructureState var3 = (ChunkGeneratorStructureState)(Object)this;
       SeamLayout var4 = StructureMargins.layout(var3);
       if (var4 != null && var4.nether && NetherComplexes.isComplex((StructureSet)var2.value())) {
          return CompletableFuture.completedFuture(
@@ -48,7 +48,7 @@ public abstract class ChunkGeneratorStructureStateMixin {
    private List<Holder<StructureSet>> cubism$netherComplexes(List<Holder<StructureSet>> var1) {
       List var2 = this.cubism$netherSets;
       if (var2 == null) {
-         SeamLayout var3 = StructureMargins.layout((ChunkGeneratorStructureState)this);
+         SeamLayout var3 = StructureMargins.layout((ChunkGeneratorStructureState)(Object)this);
          if (var3 == null || !var3.nether) {
             return var1;
          }
