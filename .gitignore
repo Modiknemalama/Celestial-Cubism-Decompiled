@@ -6,6 +6,7 @@ build/
 # Temporary decompiler worktrees
 cfr-source/
 procyon-source/
+vineflower-source/
 
 # Minecraft development runs
 run/

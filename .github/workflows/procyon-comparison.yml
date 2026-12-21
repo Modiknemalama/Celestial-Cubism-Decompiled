@@ -1,4 +1,4 @@
-name: Procyon/CFR hybrid source recovery
+name: Three-decompiler hybrid source recovery
 
 on:
   push:
@@ -45,7 +45,7 @@ jobs:
             -o procyon-source
           echo "Procyon Java files: $(find procyon-source -type f -name '*.java' | wc -l)"
 
-      - name: Decompile original JAR with CFR for targeted overlays
+      - name: Decompile original JAR with CFR
         shell: bash
         run: |
           mkdir -p cfr-source
@@ -55,8 +55,18 @@ jobs:
             --silent true
           echo "CFR Java files: $(find cfr-source -type f -name '*.java' | wc -l)"
 
-      - name: Prepare Procyon/CFR hybrid sources
-        run: python3 tools/prepare_procyon_sources.py procyon-source cfr-source
+      - name: Decompile original JAR with Vineflower
+        shell: bash
+        run: |
+          mkdir -p vineflower-source
+          java -Xmx4G -jar tools/vineflower.jar \
+            --folder \
+            original/celestial-cubism-0.4.12-3-alpha-neoforge.jar \
+            vineflower-source
+          echo "Vineflower Java files: $(find vineflower-source -type f -name '*.java' | wc -l)"
+
+      - name: Prepare three-decompiler hybrid sources
+        run: python3 tools/prepare_procyon_sources.py procyon-source cfr-source vineflower-source
 
       - name: Build candidate hybrid source tree
         run: ./gradlew --no-daemon clean build -PsourceOverride=procyon-source
@@ -75,7 +85,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: celestial-cubism-procyon-cfr-hybrid-sources
+          name: celestial-cubism-three-decompiler-hybrid-sources
           path: procyon-source
           if-no-files-found: warn
           retention-days: 7
@@ -87,7 +97,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Restore Java sources from Procyon/CFR hybrid decompilation"
+            git commit -m "Restore Java sources from three-decompiler hybrid"
             git push origin HEAD:restore/neoforge-1.21.1-build
           else
             echo "Recovered sources are already up to date."

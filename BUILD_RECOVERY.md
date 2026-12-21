@@ -30,25 +30,39 @@ NeoForge 20.2.84 and newer include MixinExtras. The original client Mixin config
 
 The original `neoforge.mods.toml` declares `cubism.mixins.json` and `cubism.client.mixins.json`; both are preserved. The original access transformer is passed to ModDevGradle from `src/main/resources/META-INF/accesstransformer.cfg`.
 
-## Decompiler comparison
+## Decompiler comparison and per-file strategy
 
-Three independent decompilers have been checked against the same NeoForge 21.1.268 / Java 21 compile classpath:
+All three decompilers are run against the exact same original JAR and compile classpath:
 
-- Vineflower 1.12.0: many type/generic inference and Mixin/accessor reconstruction failures.
-- CFR 0.152: good in several control-flow-heavy classes, but generic codec inference and nested-type annotations fail across a wider set.
-- Procyon 0.6.0: recovers the Java structure more cleanly in most files, but initially omitted access modifiers on several top-level and nested records.
+- Vineflower 1.12.0: generally structured output, but it can lose local-variable names or infer incorrect generic types in some methods.
+- CFR 0.152: often restores useful type/generic information and clean method structure, but it emits invalid nested type-use annotation placements in some files.
+- Procyon 0.6.0: recovers much of the source cleanly, but initially omitted public access modifiers and sometimes emits invalid captured-variable names or generic casts.
 
-The first Procyon/CFR hybrid build exposed that omission: CFR emitted `public` on 36 declarations (including `CubeSettings`, `PlanetDefinition`, `SeamTrackingView`, `CelestialBody`, `GridWorldgen`, `CubeNetworking` payload records and others) where Procyon emitted package-private declarations. The resulting compiler errors were therefore largely visibility reconstruction errors, not evidence that the underlying architecture or package layout was wrong.
+The current candidate is Procyon-first, with selected file overlays:
+- CFR: `PlanetMaterials`, `PlanetView`, `MoonOrbit`, `CelestialWorlds`, `StructureAudit`.
+- Vineflower: `PlanetDefinition`, `PlanetTerrain`, `SeamLayout`, `ChunkGeneratorAccessor`, `BlockUpdateHoldMixin`.
 
-The current helper `tools/prepare_procyon_sources.py` now:
-1. starts from a fresh Procyon 0.6.0 decompilation;
-2. overlays CFR output for `PlanetMaterials`, `PlanetView` and `MoonOrbit`, where CFR reconstructs syntax more cleanly;
-3. repairs the `MoonOrbit` saved-data factory and event parameter types;
-4. restores `public` modifiers only when CFR has exactly one declaration with the same kind/name and marks it public.
+The preparation script then:
+1. repairs the `MoonOrbit` saved-data factory and explicit NeoForge event/predicate parameter types;
+2. supplies an explicit owner type to `PlanetDefinition.Rings` codec construction;
+3. fixes CFR's invalid nested `@Nullable` type-use annotation spelling in `StructureAudit`;
+4. restores `public` modifiers where CFR has exactly one matching declaration (same kind and name) and marks it public.
 
-This visibility repair was tested locally and restored 36 modifiers while retaining exactly 236 Java files. It does not replace complete source files other than the three explicit overlays. The raw `decompiled/` directory and the original JAR remain untouched.
+The visibility pass restored 36 omitted public declarations in the previous candidate while retaining 236 Java files. Each overlay is restricted to a file where its decompiler produced fewer or more structurally correct errors; it does not replace broad groups of sources wholesale.
 
-The recovery workflow is intentionally strict: it must build the temporary hybrid source tree, copy it into the standard `src/main/java` source set, perform a second ordinary `clean build`, and only then commit the recovered sources. Until both builds pass, `src/main/java/` remains the initial Vineflower working copy.
+All generated directories (`procyon-source/`, `cfr-source/`, `vineflower-source/`) are temporary. The script never edits `decompiled/`, `original-unpacked/` or the original archive.
+
+## Build gate
+
+The recovery workflow must:
+1. decompile with all three tools;
+2. prepare the combined temporary source tree;
+3. pass `./gradlew --no-daemon clean build -PsourceOverride=procyon-source`;
+4. copy the candidate into the regular `src/main/java/` source set;
+5. pass a second ordinary `./gradlew --no-daemon clean build`;
+6. only then commit the recovered source tree.
+
+Until both builds pass, `src/main/java/` remains the initial Vineflower working copy.
 
 ## Verification levels
 
