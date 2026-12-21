@@ -31,25 +31,25 @@ jobs:
       - name: Decompile the original mod with CFR
         shell: bash
         run: |
-          mkdir -p build/cfr-source
+          mkdir -p cfr-source
           java -Xmx4G -jar /tmp/cfr.jar \
             original/celestial-cubism-0.4.12-3-alpha-neoforge.jar \
-            --outputdir build/cfr-source \
+            --outputdir cfr-source \
             --silent true
-          echo "CFR Java files: $(find build/cfr-source -type f -name '*.java' | wc -l)"
-          find build/cfr-source -type f -name '*.java' | sort | head -30
+          echo "CFR Java files: $(find cfr-source -type f -name '*.java' | wc -l)"
+          find cfr-source -type f -name '*.java' | sort | head -30
 
       - name: Compile CFR output
         id: compile
         continue-on-error: true
-        run: ./gradlew --no-daemon clean compileJava -PcfrSourceDir=build/cfr-source
+        run: ./gradlew --no-daemon clean compileJava -PcfrSourceDir=cfr-source
 
       - name: Upload CFR source for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cfr-decompiled-sources
-          path: build/cfr-source
+          path: cfr-source
           if-no-files-found: warn
           retention-days: 7
 
