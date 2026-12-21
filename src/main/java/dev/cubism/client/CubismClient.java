@@ -42,10 +42,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -74,13 +77,13 @@ public class CubismClient {
          BuiltInRegistries.ITEM.getOptional(MoonDust.ID).ifPresent(var1x -> var0.register((var0xx, var1xx) -> LUNAR_TINT.itemColor(), new ItemLike[]{var1x}));
          BuiltInRegistries.ITEM.getOptional(MARTIAN_SAND).ifPresent(var1x -> var0.register((var0xx, var1xx) -> MARS_TINT.itemColor(), new ItemLike[]{var1x}));
       });
-      var1.addListener(var1x -> var1x.enqueueWork(this::onInitializeClient));
+      var1.addListener((FMLClientSetupEvent var1x) -> var1x.enqueueWork(this::onInitializeClient));
    }
 
    private void onInitializeClient() {
       LoadTrace.enabled = LoadTrace.enabled | ClientConfig.traceLoads;
       CubeSky.init();
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent var0) -> {
          if (var0.getStage() == Stage.AFTER_CUTOUT_BLOCKS) {
             Vec3 var1 = var0.getCamera().getPosition();
             EndPillarRenderer.prepare(var1);
@@ -105,7 +108,7 @@ public class CubismClient {
       if (ClientConfig.debugCommands) {
          NeoForge.EVENT_BUS
             .addListener(
-               var0 -> var0.getDispatcher()
+               (RegisterCommandsEvent var0) -> var0.getDispatcher()
                   .register(
                      (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("cubevoxy")
                            .then(Commands.literal("hide").then(Commands.argument("mode", IntegerArgumentType.integer(0, 2)).executes(var0x -> {
@@ -126,7 +129,7 @@ public class CubismClient {
          PlanetView.clear();
          EndPillarRenderer.close();
       });
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((LevelEvent.Unload var0) -> {
          LevelAccessor var2;
          if ((var2 = var0.getLevel()) instanceof ClientLevel) {
             ClientLevel var1 = (ClientLevel)var2;
