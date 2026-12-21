@@ -75,7 +75,7 @@ public final class NetherComplexes {
       int var19 = StrongholdPositions.smallCount(var0.overworldRadius() / 8);
       Holder var9 = ((StructureSelectionEntry)var3.structures().get(0)).structure();
       boolean var10 = var9.is(BuiltinStructures.FORTRESS);
-      Predicate var11 = var3x -> {
+      Predicate<ChunkPos> var11 = var3x -> {
          int[][] var7x = BIOME_SAMPLES;
          int var6x = BIOME_SAMPLES.length;
 
