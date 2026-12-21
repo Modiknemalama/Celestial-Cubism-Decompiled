@@ -85,7 +85,7 @@ public abstract class StructureMixin {
       SeamLayout var3 = SeamLayout.of(var2.chunkGenerator());
       if (!var1.isEmpty() && var3 != null) {
          BlockPos var4 = ((GenerationStub)var1.get()).position();
-         StructureType var5 = ((Structure)this).type();
+         StructureType var5 = ((Structure)(Object)this).type();
          if (var5 != StructureType.MINESHAFT && var5 != StructureType.STRONGHOLD) {
             return var3.insideWedge(var4.getX(), var4.getY(), var4.getZ()) ? var1 : Optional.empty();
          } else {
@@ -115,7 +115,7 @@ public abstract class StructureMixin {
          return (StructureStart)var12.call(new Object[]{var1, var2, var3, var4, var5, var6, var8, var9, var10, var11});
       }
 
-      Holder var14 = var1.registryOrThrow(Registries.STRUCTURE).wrapAsHolder((Structure)this);
+      Holder var14 = var1.registryOrThrow(Registries.STRUCTURE).wrapAsHolder((Structure)(Object)this);
       if (var13.nether && var14.is(BuiltinStructures.BASTION_REMNANT)) {
          var11 = var0 -> true;
       }
