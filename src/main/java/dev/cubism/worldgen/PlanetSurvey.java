@@ -33,7 +33,7 @@ import net.minecraft.world.level.saveddata.SavedData.Factory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class PlanetSurvey extends SavedData {
-   private static final Factory<PlanetSurvey> FACTORY = new Factory(PlanetSurvey::new, PlanetSurvey::load, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+   private static final Factory<PlanetSurvey> FACTORY = new Factory<>(PlanetSurvey::new, PlanetSurvey::load, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
    private final Map<ResourceLocation, byte[]> maps = new HashMap<>();
    private final Map<ResourceLocation, BitSet> dirty = new HashMap<>();
 
