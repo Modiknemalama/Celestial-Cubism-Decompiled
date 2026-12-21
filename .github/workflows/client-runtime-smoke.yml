@@ -73,22 +73,40 @@ jobs:
         shell: bash
         run: |
           set +e
+          client_started_at=$SECONDS
           timeout --signal=INT --kill-after=20s 240s \
             xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 \
             ./gradlew --no-daemon runClient 2>&1 | tee client-smoke.log
-          status=${PIPESTATUS[0]}
+          status=\${PIPESTATUS[0]}
+          client_elapsed=$((SECONDS - client_started_at))
           set -e
 
-          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ] && [ "$status" -ne 130 ]; then
-            echo "Client exited unexpectedly with status $status"
-            exit "$status"
-          fi
+          # Minecraft is expected to remain open in the main menu. GNU timeout
+          # first sends SIGINT, then escalates to SIGKILL after 20 seconds if the
+          # Gradle/Java process tree does not stop. That escalation reports 137.
+          # Accept it only when the full smoke window elapsed and startup markers
+          # below prove the client reached resource loading.
+          case "$status" in
+            0|124|130) ;;
+            137)
+              if [ "$client_elapsed" -lt 235 ]; then
+                echo "Client was killed before the configured smoke-test timeout (\${client_elapsed}s)."
+                exit 137
+              fi
+              ;;
+            *)
+              echo "Client exited unexpectedly with status $status after \${client_elapsed}s"
+              exit "$status"
+              ;;
+          esac
 
-          if grep -E 'MixinApplyError|MixinTransformerError|InvalidMixinException|ModLoadingException|NoClassDefFoundError|ClassNotFoundException|Crash report saved|Failed to start Minecraft' client-smoke.log; then
+          if grep -E 'MixinApplyError|MixinTransformerError|InvalidMixinException|ModLoadingException|ModLoadingCrashException|NoClassDefFoundError|ClassNotFoundException|Failed to create mod instance|Cannot register listeners for abstract class|Attempting to add a Lambda listener with computed generic type of Event|Crash report saved|Failed to start Minecraft' client-smoke.log; then
             echo "Detected a Minecraft or Mixin startup failure."
             exit 1
           fi
 
           grep -F 'Compatibility level set to JAVA_21' client-smoke.log
-          grep -Eq 'ModLauncher running|Setting user:|Loading Minecraft' client-smoke.log
-          echo "Client launched and Mixin configuration reached Java 21 compatibility."
+          grep -F 'Setting user:' client-smoke.log
+          grep -F 'Reloading ResourceManager:' client-smoke.log
+          grep -F 'TextureAtlas]: Created:' client-smoke.log
+          echo "Client reached resource loading with Mixin JAVA_21 compatibility (elapsed \${client_elapsed}s, exit status $status)."
