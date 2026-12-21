@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - restore/**
+    paths:
+      - 'src/main/java/**'
+      - 'src/main/resources/**'
+      - 'tools/**'
+      - 'original/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradlew'
+      - 'gradle/wrapper/**'
   workflow_dispatch:
 
 concurrency:
@@ -112,7 +122,7 @@ jobs:
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+Modiknemalama@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
             git commit -m "Restore sources from validated JADX-first hybrid"
