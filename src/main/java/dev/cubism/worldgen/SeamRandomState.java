@@ -13,7 +13,7 @@ public interface SeamRandomState {
    }
 
    static void setUp(RandomState var0, CubeSettings var1, SeamLayout var2, NoiseGeneratorSettings var3, BiomeSource var4) {
-      ((SeamRandomState)var0).cubism$enableSeams(var2, var1.temperature(), var1.humidity());
+      ((SeamRandomState)(Object)var0).cubism$enableSeams(var2, var1.temperature(), var1.humidity());
       if (var4 instanceof CubeClimate.Source var5) {
          var5.cubism$setClimate(CubeClimate.of(var1, var5.cubism$parameters(), var2));
       }
