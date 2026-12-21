@@ -1,4 +1,4 @@
-name: CFR decompiler comparison
+name: CFR hybrid source recovery
 
 on:
   push:
@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  compare:
+  recover:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -28,7 +28,7 @@ jobs:
           curl -fL --retry 3 https://www.benf.org/other/cfr/cfr-0.152.jar -o /tmp/cfr.jar
           echo "8a85ada8cec494121246805a5562b82b  /tmp/cfr.jar" | md5sum --check -
 
-      - name: Decompile the original mod with CFR
+      - name: Decompile original JAR with CFR
         shell: bash
         run: |
           mkdir -p cfr-source
@@ -37,27 +37,41 @@ jobs:
             --outputdir cfr-source \
             --silent true
           echo "CFR Java files: $(find cfr-source -type f -name '*.java' | wc -l)"
-          find cfr-source -type f -name '*.java' | sort | head -30
 
-      - name: Compile CFR output
-        id: compile
-        continue-on-error: true
-        run: ./gradlew --no-daemon clean compileJava -PcfrSourceDir=cfr-source
+      - name: Prepare CFR-first hybrid source tree
+        run: python3 tools/prepare_cfr_sources.py cfr-source decompiled
 
-      - name: Upload CFR source for review
+      - name: Build candidate hybrid source tree
+        run: ./gradlew --no-daemon clean build -PcfrSourceDir=cfr-source
+
+      - name: Stage recovered sources in the standard Gradle source set
+        shell: bash
+        run: |
+          rm -rf src/main/java
+          mkdir -p src/main/java
+          cp -a cfr-source/. src/main/java/
+
+      - name: Verify the standard Gradle source set
+        run: ./gradlew --no-daemon clean build
+
+      - name: Upload prepared hybrid sources
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cfr-decompiled-sources
+          name: celestial-cubism-cfr-hybrid-sources
           path: cfr-source
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Report CFR compile result
-        if: always()
+      - name: Commit recovered sources after successful builds
         shell: bash
         run: |
-          echo "CFR compile step outcome: ${{ steps.compile.outcome }}"
-          if [ "${{ steps.compile.outcome }}" != "success" ]; then
-            echo "CFR output still needs source recovery; inspect the compile log and uploaded source artifact."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/java
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore Java sources from CFR hybrid decompilation"
+            git push origin HEAD:restore/neoforge-1.21.1-build
+          else
+            echo "Recovered sources are already up to date."
           fi

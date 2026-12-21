@@ -3,6 +3,9 @@
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
+# Temporary decompiler worktrees
+cfr-source/
+
 # Minecraft development runs
 run/
 run-client/

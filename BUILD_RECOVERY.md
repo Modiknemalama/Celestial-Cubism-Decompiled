@@ -1,58 +1,58 @@
 # Build recovery notes
 
-This branch reconstructs a buildable source project around the raw Vineflower output.
+This branch reconstructs a normal Gradle project for the original Celestial Cubism JAR.
 
-## Baseline and working sources
+## Immutable reference material
 
 - `original/` contains the unmodified Celestial Cubism JAR.
-- `original-unpacked/` contains its exact extracted contents, including the original class files.
-- `decompiled/` is the raw Vineflower output and must remain an untouched comparison baseline.
-- `src/main/java/` is the working Java source tree copied from the raw decompilation.
-- `src/main/resources/` contains the resources copied from the raw decompilation.
+- `original-unpacked/` contains the exact extracted JAR contents, including the original class files.
+- `decompiled/` is the untouched raw Vineflower 1.12.0 output and must remain a comparison baseline.
+- `src/main/resources/` contains the original resources, including `neoforge.mods.toml`, both required Mixin configs, the access transformer, assets, data and MIT license.
 
-The working source/resources reuse the same Git objects as the raw decompilation where possible. Changes made while recovering the build belong under `src/main/`, not in `decompiled/`.
+Changes to working Java sources belong under `src/main/java/`; never modify the raw `decompiled/` directory during recovery.
 
 ## Target toolchain
 
 - Minecraft: `1.21.1`
-- NeoForge: `21.1.268`
+- NeoForge: `21.1.268` (taken from the original mod metadata)
 - Java: `21`
 - Mod ID: `cubism`
 - Original mod metadata version: `0.4.0-alpha.12-neoforge-preview.3`
-- Build system: Gradle Wrapper + ModDevGradle
+- Build system: Gradle Wrapper + ModDevGradle 2.0.151
 
-The NeoForge version and mod metadata are taken from the original JAR and are intentionally not upgraded during build recovery.
+The game and NeoForge versions are intentionally not upgraded during source recovery.
 
-## Mixin and access-transformer resources
+## Dependencies and resources
 
-The original `neoforge.mods.toml` declares both `cubism.mixins.json` and `cubism.client.mixins.json`. These declarations are retained unchanged.
+JSpecify 1.0.0 is a compile-only dependency for the `org.jspecify.annotations.Nullable` annotations retained by the decompiler. It is not embedded in the resulting mod JAR; the original archive does not bundle JSpecify.
 
-The original access transformer is passed to ModDevGradle from `src/main/resources/META-INF/accesstransformer.cfg`.
+NeoForge 20.2.84 and newer include MixinExtras. The original client Mixin config requires MixinExtras 0.5.5, so no duplicate copy is added.
 
-MixinExtras is not added as a separate embedded dependency at this stage: NeoForge 20.2.84 and newer include it. The original target is NeoForge 21.1.268, and the original mixin configuration requests MixinExtras 0.5.5.
+The original `neoforge.mods.toml` declares `cubism.mixins.json` and `cubism.client.mixins.json`; both are preserved. The original access transformer is passed to ModDevGradle from `src/main/resources/META-INF/accesstransformer.cfg`.
 
-JSpecify 1.0.0 is a compile-only dependency for the `org.jspecify.annotations.Nullable` type-use annotations retained by Vineflower. It is not embedded in the working mod JAR, matching the original archive, which contains no nested JSpecify library.
+## Decompiler comparison and selected strategy
 
-## Current decompilation finding
+The initial Vineflower-backed build configured NeoForge successfully but exposed widespread Java reconstruction errors: missing generic types in collection/codec lambdas, event parameters erased to `Event`, synthetic accessor references, malformed record reconstruction and inner-class casts.
 
-The first Vineflower-backed Gradle build successfully configured NeoForge 21.1.268 and reached Java compilation after adding JSpecify. Compilation then exposed errors in the recovered source itself: raw generic types in collection/codec lambdas, erased event parameter types, synthetic accessor references, record reconstruction, and inner-class casts/constructors.
+CFR 0.152 restored the bulk of the type and generic structure. Its first compile exposed a smaller set of control-flow/resource-cleanup failures concentrated in eight files. The deterministic script `tools/prepare_cfr_sources.py` therefore:
 
-These are not treated as NeoForge version mismatches yet. A separate CFR diagnostic workflow decompiles the original JAR into a temporary source tree and runs the same Java compilation against that output. It does not replace or modify the committed Vineflower baseline.
+1. starts from a fresh CFR decompilation of the original JAR;
+2. overlays selected structured Vineflower files for methods/files where CFR emitted malformed control flow;
+3. restores the structured `GravityHud.tick` and `PlanetMap` implementations with targeted type repair;
+4. repairs the `VanillaHeights`, `SeamTerrainRenderer` and `CubeSky` methods that CFR could not reconstruct cleanly.
 
-## First verification
+The script writes only to the temporary `cfr-source/` directory. It never edits `decompiled/` or the original archive.
 
-Run:
+The CFR workflow builds the temporary hybrid source tree, stages it into `src/main/java/`, performs a second ordinary `clean build`, and commits the recovered sources only if both builds succeed.
 
-```bash
-./gradlew --no-daemon clean build
-```
+## Verification levels
 
-This first build is a source-compilation and packaging checkpoint. A successful Gradle build does not by itself prove that the mod launches or that all mixins apply correctly at runtime. Runtime validation is a separate next phase.
+A successful `./gradlew --no-daemon clean build` confirms Java compilation and JAR packaging. It does not prove that the mod launches or that every Mixin applies correctly at runtime. Runtime validation is a separate phase.
 
-To launch the development client after compilation succeeds:
+After successful compilation, the development client can be launched with:
 
 ```bash
 ./gradlew runClient
 ```
 
-The `.github/workflows/recovery-build.yml` workflow runs the Vineflower source build on pushes to this recovery branch. The `.github/workflows/cfr-comparison.yml` workflow checks whether a second decompiler yields a more faithful, compilable source tree.
+Sodium compatibility work is deliberately postponed until the unmodified mod source is restored and its standalone runtime behavior is checked.
