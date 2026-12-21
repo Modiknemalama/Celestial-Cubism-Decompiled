@@ -33,19 +33,19 @@ public abstract class ChunkGeneratorMixin {
    private void cubism$enableSeams(HolderLookup<StructureSet> var1, RandomState var2, long var3, CallbackInfoReturnable<ChunkGeneratorStructureState> var5) {
       ChunkGeneratorMixin var7 = this;
       if ((Object)this instanceof NoiseBasedChunkGenerator) {
-         NoiseBasedChunkGenerator var6 = (NoiseBasedChunkGenerator)var7;
+         NoiseBasedChunkGenerator var6 = (NoiseBasedChunkGenerator)(Object)var7;
          if (SeamLayout.isNether(var6)) {
             SeamLayout var15 = SeamLayout.ofServerLevel(Level.OVERWORLD);
             SeamLayout var16 = SeamLayout.nether(var15 != null ? var15 : new SeamLayout(CubeSettings.DEFAULT.diameterChunks()));
             ((CubeSettings.Holder)var6).cubism$setLayout(var16);
-            ((SeamRandomState)var2).cubism$enableSeams(var16);
+            ((SeamRandomState)(Object)var2).cubism$enableSeams(var16);
             return;
          }
       }
 
       ChunkGeneratorMixin var9 = this;
       if ((Object)this instanceof NoiseBasedChunkGenerator) {
-         NoiseBasedChunkGenerator var8 = (NoiseBasedChunkGenerator)var9;
+         NoiseBasedChunkGenerator var8 = (NoiseBasedChunkGenerator)(Object)var9;
          if (var8.generatorSettings().is(CubismMod.SEAM_SETTINGS)) {
             CubeSettings var17 = CubeSettings.of(var8);
             CubePlanetMath.setEdgeRounding(var17.edgeRounding());
@@ -58,7 +58,7 @@ public abstract class ChunkGeneratorMixin {
 
       ChunkGeneratorMixin var11 = this;
       if ((Object)this instanceof NoiseBasedChunkGenerator) {
-         NoiseBasedChunkGenerator var10 = (NoiseBasedChunkGenerator)var11;
+         NoiseBasedChunkGenerator var10 = (NoiseBasedChunkGenerator)(Object)var11;
          CelestialWorlds.Definition var12 = CelestialWorlds.forGenerator(var10);
          if (var12 != null) {
             SeamLayout var13 = SeamLayout.ofServerLevel(Level.OVERWORLD);
@@ -68,7 +68,7 @@ public abstract class ChunkGeneratorMixin {
 
             SeamLayout var14 = SeamLayout.companion(var12, var13);
             ((CubeSettings.Holder)var10).cubism$setLayout(var14);
-            ((SeamRandomState)var2).cubism$enableSeams(var14);
+            ((SeamRandomState)(Object)var2).cubism$enableSeams(var14);
          }
       }
    }
@@ -77,7 +77,7 @@ public abstract class ChunkGeneratorMixin {
    private void cubism$registerMargins(HolderLookup<StructureSet> var1, RandomState var2, long var3, CallbackInfoReturnable<ChunkGeneratorStructureState> var5) {
       ChunkGeneratorMixin var7 = this;
       if ((Object)this instanceof NoiseBasedChunkGenerator) {
-         NoiseBasedChunkGenerator var6 = (NoiseBasedChunkGenerator)var7;
+         NoiseBasedChunkGenerator var6 = (NoiseBasedChunkGenerator)(Object)var7;
          if (SeamLayout.isSeam(var6)) {
             StructureMargins.register((ChunkGeneratorStructureState)var5.getReturnValue(), SeamLayout.of(var6));
          }
@@ -90,7 +90,7 @@ public abstract class ChunkGeneratorMixin {
    ) {
       ChunkGeneratorMixin var8 = this;
       if ((Object)this instanceof NoiseBasedChunkGenerator) {
-         NoiseBasedChunkGenerator var7 = (NoiseBasedChunkGenerator)var8;
+         NoiseBasedChunkGenerator var7 = (NoiseBasedChunkGenerator)(Object)var8;
          if (SeamLayout.isSeam(var7)) {
             FoldedStarts.addTo(var7, var1, var2, var3, var4, var5);
          }
