@@ -36,13 +36,19 @@ Three independent decompilers have been checked against the same NeoForge 21.1.2
 
 - Vineflower 1.12.0: many type/generic inference and Mixin/accessor reconstruction failures.
 - CFR 0.152: good in several control-flow-heavy classes, but generic codec inference and nested-type annotations fail across a wider set.
-- Procyon 0.6.0: 236 source files; its first compile pass reached only three syntax-problem files. CFR reconstructs two of those files cleanly and provides a better starting point for the third.
+- Procyon 0.6.0: recovers the Java structure more cleanly in most files, but initially omitted access modifiers on several top-level and nested records.
 
-The current candidate therefore uses Procyon as the base and targeted CFR overlays for `PlanetMaterials`, `PlanetView` and `MoonOrbit`. The helper `tools/prepare_procyon_sources.py` applies these overlays and restores explicit generic/event parameter types in `MoonOrbit`.
+The first Procyon/CFR hybrid build exposed that omission: CFR emitted `public` on 36 declarations (including `CubeSettings`, `PlanetDefinition`, `SeamTrackingView`, `CelestialBody`, `GridWorldgen`, `CubeNetworking` payload records and others) where Procyon emitted package-private declarations. The resulting compiler errors were therefore largely visibility reconstruction errors, not evidence that the underlying architecture or package layout was wrong.
 
-The recovery workflow is intentionally strict: it must build the temporary hybrid source tree, copy it into the standard `src/main/java` source set, build again without source overrides, and only then commit the recovered sources. Until both builds pass, the current working source tree is not replaced.
+The current helper `tools/prepare_procyon_sources.py` now:
+1. starts from a fresh Procyon 0.6.0 decompilation;
+2. overlays CFR output for `PlanetMaterials`, `PlanetView` and `MoonOrbit`, where CFR reconstructs syntax more cleanly;
+3. repairs the `MoonOrbit` saved-data factory and event parameter types;
+4. restores `public` modifiers only when CFR has exactly one declaration with the same kind/name and marks it public.
 
-The raw `decompiled/` directory and the original JAR are never modified by these experiments.
+This visibility repair was tested locally and restored 36 modifiers while retaining exactly 236 Java files. It does not replace complete source files other than the three explicit overlays. The raw `decompiled/` directory and the original JAR remain untouched.
+
+The recovery workflow is intentionally strict: it must build the temporary hybrid source tree, copy it into the standard `src/main/java` source set, perform a second ordinary `clean build`, and only then commit the recovered sources. Until both builds pass, `src/main/java/` remains the initial Vineflower working copy.
 
 ## Verification levels
 
