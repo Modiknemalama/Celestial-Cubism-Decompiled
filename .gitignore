@@ -1,0 +1,19 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Minecraft development runs
+run/
+run-client/
+run-server/
+run-data/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Local artifacts
+repo/
+*.log

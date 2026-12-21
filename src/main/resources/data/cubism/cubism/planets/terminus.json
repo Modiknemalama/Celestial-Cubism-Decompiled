@@ -1,0 +1,29 @@
+{
+  "storage_slot": 6,
+  "radius": 192,
+  "rounding": 48,
+  "orbit": {
+    "earth_orbit_scale": 0.49,
+    "period_ticks": 825000,
+    "phase_degrees": 63,
+    "inclination_degrees": 3
+  },
+  "gravity": 0.67,
+  "gravity_range": 10400,
+  "noise_settings": "minecraft:overworld",
+  "biome_source": {
+    "type": "minecraft:fixed",
+    "biome": "minecraft:plains"
+  },
+  "atmosphere": {
+    "color": 12302145,
+    "density": 0.40,
+    "height": 100,
+    "clouds": true
+  },
+  "terrain": {
+    "surface": "minecraft:grass_block",
+    "subsurface": "minecraft:dirt",
+    "foundation": "minecraft:deepslate"
+  }
+}

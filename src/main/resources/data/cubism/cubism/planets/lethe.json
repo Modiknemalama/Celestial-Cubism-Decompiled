@@ -1,0 +1,51 @@
+{
+  "storage_slot": 1,
+  "radius": 256,
+  "rounding": 26,
+  "orbit": {
+    "parent": "minecraft:sun",
+    "earth_orbit_scale": 1.88,
+    "period_ticks": 6020000,
+    "phase_degrees": -72,
+    "inclination_degrees": 8,
+    "rotation_ticks": 25000
+  },
+  "gravity": 0.78,
+  "gravity_range": 17500,
+  "noise_settings": "cubism:lethe",
+  "biome_source": {
+    "type": "minecraft:multi_noise",
+    "biomes": [
+      {
+        "biome": "minecraft:warped_forest",
+        "parameters": {
+          "temperature": 0,
+          "humidity": 0.55,
+          "continentalness": 0,
+          "erosion": 0,
+          "depth": 0,
+          "weirdness": 0,
+          "offset": 0
+        }
+      },
+      {
+        "biome": "minecraft:soul_sand_valley",
+        "parameters": {
+          "temperature": 0,
+          "humidity": -0.55,
+          "continentalness": 0,
+          "erosion": 0,
+          "depth": 0,
+          "weirdness": 0,
+          "offset": 0
+        }
+      }
+    ]
+  },
+  "atmosphere": {
+    "color": 5805457,
+    "density": 0.46,
+    "height": 106,
+    "clouds": false
+  }
+}

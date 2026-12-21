@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "package": "dev.cubism.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  },
+  "client": [
+    "player.CameraMixin",
+    "player.EntityMovementAccessor",
+    "player.EntityPickMixin",
+    "player.GameRendererPickMixin",
+    "player.LocalPlayerMixin",
+    "player.MinecraftMixin",
+    "player.MultiPlayerGameModeMixin",
+    "player.PlayerFlightMixin",
+    "player.RiddenRotationMixin",
+    "sky.SkyRendererMixin",
+    "world.ClientChunkCacheMixin",
+    "world.ClientChunkCacheStorageMixin",
+    "world.ClientPacketListenerMixin",
+    "render.SeamTerrainMixin",
+    "render.SeamTerrainSectionMixin",
+    "render.RenderSectionRegionMixin",
+    "render.SectionCompilerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TTT",
+    "TTT",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "cubism:titanium_ingot"
+    }
+  },
+  "result": {
+    "id": "cubism:titanium_block"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "dust": "cubism:block/moon_dust",
+    "particle": "#dust"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down":  { "texture": "#dust", "cullface": "down",  "tintindex": 0 },
+        "up":    { "texture": "#dust", "cullface": "up",    "tintindex": 0 },
+        "north": { "texture": "#dust", "cullface": "north", "tintindex": 0 },
+        "south": { "texture": "#dust", "cullface": "south", "tintindex": 0 },
+        "west":  { "texture": "#dust", "cullface": "west",  "tintindex": 0 },
+        "east":  { "texture": "#dust", "cullface": "east",  "tintindex": 0 }
+      }
+    }
+  ]
+}

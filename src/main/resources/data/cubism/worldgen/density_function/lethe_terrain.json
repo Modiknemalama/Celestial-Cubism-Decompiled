@@ -1,0 +1,66 @@
+{
+  "type": "minecraft:squeeze",
+  "argument": {
+    "type": "minecraft:interpolated",
+    "argument": {
+      "type": "minecraft:min",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 2.5,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:y_clamped_gradient",
+            "from_y": 4,
+            "to_y": 33,
+            "from_value": 0,
+            "to_value": 1
+          },
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:y_clamped_gradient",
+                "from_y": 35,
+                "to_y": 103,
+                "from_value": 1.06,
+                "to_value": -1.06
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": {
+                  "type": "minecraft:mul",
+                  "argument1": "minecraft:nether/base_3d_noise",
+                  "argument2": 0.59
+                },
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:noise",
+                    "noise": "minecraft:temperature",
+                    "xz_scale": 0.34,
+                    "y_scale": 0
+                  },
+                  "argument2": 0.2
+                }
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -1,
+              "argument2": 2.5
+            }
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": 92,
+        "to_y": 126,
+        "from_value": 2.5,
+        "to_value": -2.5
+      }
+    }
+  }
+}

@@ -1,16 +1,23 @@
-# Celestial Cubism — Raw Decompiled Sources
+# Celestial Cubism — source recovery workspace
 
-Raw decompilation of celestial-cubism-0.4.12-3-alpha-neoforge.jar.
+This repository preserves the raw decompilation and the original mod archive while reconstructing a normal Gradle project.
 
-Decompiler: Vineflower 1.12.0
-Java runtime: OpenJDK 21
+## Repository layout
 
-## Contents
+- `original/` — original Celestial Cubism JAR.
+- `original-unpacked/` — exact extracted JAR contents, including original `.class` files.
+- `decompiled/` — untouched raw Vineflower 1.12.0 output.
+- `src/main/java/` — working Java source tree for build recovery.
+- `src/main/resources/` — original mod resources in a conventional Gradle layout.
+- `tools/` — the decompiler used to create the raw source baseline.
 
-- original/ — original mod JAR
-- original-unpacked/ — extracted original JAR contents
-- decompiled/ — raw Java decompilation
-- tools/ — decompiler used
+## Current recovery target
 
-No manual source modifications have been made.
-The original archive and its license notices are preserved.
+- Minecraft 1.21.1
+- NeoForge 21.1.268
+- Java 21
+- Mod ID `cubism`
+
+The initial recovery work is on branch `restore/neoforge-1.21.1-build`. The `main` branch remains the raw decompilation snapshot.
+
+See [BUILD_RECOVERY.md](BUILD_RECOVERY.md) for the current build setup and verification steps.
