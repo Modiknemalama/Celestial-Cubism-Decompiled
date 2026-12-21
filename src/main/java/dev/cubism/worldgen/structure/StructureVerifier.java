@@ -65,92 +65,23 @@ public final class StructureVerifier {
       StructureMargins.register(this.state, this.layout);
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   public static StructureTemplateManager templates(RegistryAccess var0) throws IOException {
-      Path var1 = Files.createTempDirectory("cubism-verify");
-      boolean var46 = false /* VF: Semaphore variable */;
-
-      StructureTemplateManager var7;
+   public static StructureTemplateManager templates(RegistryAccess registries) throws IOException {
+      Path directory = Files.createTempDirectory("cubism-verify");
       try {
-         var46 = true;
-         Throwable var2 = null;
-         Object var3 = null;
-
-         try {
-            LevelStorageAccess var4 = LevelStorageSource.createDefault(var1).createAccess("verify");
-
-            try {
-               FallbackResourceManager var5 = new FallbackResourceManager(PackType.SERVER_DATA, "minecraft");
-               var5.push(ServerPacksSource.createVanillaPackSource());
-               var7 = new StructureTemplateManager(var5, var4, DataFixers.getDataFixer(), var0.lookupOrThrow(Registries.BLOCK));
-            } finally {
-               if (var4 != null) {
-                  var4.close();
-               }
-            }
-
-            var46 = false;
-         } catch (Throwable var64) {
-            if (var2 == null) {
-               var2 = var64;
-            } else if (var2 != var64) {
-               var2.addSuppressed(var64);
-            }
-
-            throw var2;
+         StructureTemplateManager templates;
+         try (LevelStorageAccess access = LevelStorageSource.createDefault(directory).createAccess("verify")) {
+            FallbackResourceManager resources = new FallbackResourceManager(PackType.SERVER_DATA, "minecraft");
+            resources.push(ServerPacksSource.createVanillaPackSource());
+            templates = new StructureTemplateManager(resources, access, DataFixers.getDataFixer(), registries.lookupOrThrow(Registries.BLOCK));
          }
+
+         return templates;
       } finally {
-         if (var46) {
-            Throwable var8 = null;
-            Object var9 = null;
-
-            try {
-               Stream<Path> var10 = Files.walk(var1);
-
-               try {
-                  var10.sorted(Comparator.reverseOrder()).forEach(var0x -> var0x.toFile().delete());
-               } finally {
-                  if (var10 != null) {
-                     var10.close();
-                  }
-               }
-            } catch (Throwable var62) {
-               if (var8 == null) {
-                  var8 = var62;
-               } else if (var8 != var62) {
-                  var8.addSuppressed(var62);
-               }
-
-               throw var8;
+         try (Stream<Path> paths = Files.walk(directory)) {
+            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+               Files.deleteIfExists(path);
             }
          }
-      }
-
-      Throwable var68 = null;
-      Object var69 = null;
-
-      try {
-         Stream<Path> var70 = Files.walk(var1);
-
-         try {
-            var70.sorted(Comparator.reverseOrder()).forEach(var0x -> var0x.toFile().delete());
-         } finally {
-            if (var70 != null) {
-               var70.close();
-            }
-         }
-
-         return var7;
-      } catch (Throwable var67) {
-         if (var68 == null) {
-            var68 = var67;
-         } else if (var68 != var67) {
-            var68.addSuppressed(var67);
-         }
-
-         throw var68;
       }
    }
 
