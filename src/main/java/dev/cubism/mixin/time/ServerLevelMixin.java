@@ -23,18 +23,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ServerLevelMixin {
    @Inject(method = "<init>", at = @At("TAIL"))
    private void cubism$registerCube(CallbackInfo var1) {
-      SeamLayout.registerServerLevel((ServerLevel)this);
+      SeamLayout.registerServerLevel((ServerLevel)(Object)this);
    }
 
    @WrapMethod(method = "tickNonPassenger")
    private void cubism$tickAtLocalTime(Entity var1, Operation<Void> var2) {
-      CubeTime.at((ServerLevel)this, var1.getX(), var1.getY(), var1.getZ(), () -> (Void)var2.call(new Object[]{var1}));
+      CubeTime.at((ServerLevel)(Object)this, var1.getX(), var1.getY(), var1.getZ(), () -> (Void)var2.call(new Object[]{var1}));
    }
 
    @WrapMethod(method = "tickChunk")
    private void cubism$tickChunkAtLocalTime(LevelChunk var1, int var2, Operation<Void> var3) {
       CubeTime.at(
-         (ServerLevel)this,
+         (ServerLevel)(Object)this,
          var1.getPos().getMiddleBlockX(),
          var1.getMaxBuildHeight() - 1,
          var1.getPos().getMiddleBlockZ(),
@@ -88,7 +88,7 @@ public abstract class ServerLevelMixin {
    }
 
    private Vec3 cubism$viewer(ServerPlayer var1, double var2, double var4) {
-      SeamLayout var6 = SeamLayout.of((ServerLevel)this);
+      SeamLayout var6 = SeamLayout.of((ServerLevel)(Object)this);
       return var6 == null ? var1.position() : SeamInteraction.intoRegionOf(var6, var1.position(), var2, var4);
    }
 }
