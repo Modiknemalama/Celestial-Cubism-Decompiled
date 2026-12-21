@@ -39,16 +39,32 @@ All decompilers are tested against the same original JAR and compile classpath:
 - Vineflower 1.12.0: 236 Java files, 266 reported Java compile errors.
 - CFR 0.152: 236 Java files, 16 initial syntax errors; after the syntax faults were overlaid, its broader candidate exposed 581 compile errors.
 - Procyon 0.6.0: 236 Java files, 24 initial syntax errors; the Procyon-first candidate exposed 820 compile errors after its three syntax faults and 36 omitted public modifiers were repaired.
-- JADX 1.5.7: 236 Java files, 28 syntax errors in three files. Its other files are currently the most promising broad starting point.
+- JADX 1.5.7: 236 Java files, 28 initial syntax errors in three files. The repaired JADX-first hybrid was then prepared successfully, but candidate compilation failed with 611 javac errors.
 
-The latest candidate combines:
+The JADX-first run showed a broad structural problem: many decompiled records were emitted as ordinary classes extending `java.lang.Record`, which Java rejects. The resulting errors cascade into dependent types and methods. JADX is therefore not currently a reliable whole-project source base, even after its initial syntax issues are patched.
+
+The latest JADX-first candidate combined:
 - JADX as the base;
 - Vineflower for `StructureAudit` and `VanillaHeights`;
 - CFR for `LoadTrace`.
 
-Vineflower's `StructureAudit` is then given explicit generic collection types based on its actual values and operations. This is a targeted source reconstruction: it preserves the algorithm and changes only erased local generic typing.
+Vineflower's `StructureAudit` received explicit generic collection types based on its actual values and operations. This repaired the initial source-preparation failure, but did not make the broad candidate compile.
 
-The workflow builds the candidate and then a normal Gradle source set. It promotes and commits source only after both full `clean build` tasks pass. Until then, `src/main/java/` remains unchanged and is not considered restored.
+The earlier decompiler comparison also confirmed that no CFR-first or Procyon-first hybrid currently compiles: their candidate builds reported 581 and 820 javac errors respectively. The raw candidate error counts and current workflow links are recorded in [UPSTREAM_CUBISM_REFERENCE.md](docs/UPSTREAM_CUBISM_REFERENCE.md).
+
+## Upstream Cubism reference
+
+Celestial Cubism is a fork/extension of CoolpickB's Cubism. The public [CoolpickB/Cubism source](https://github.com/CoolpickB/Cubism) contains many classes with matching package paths and shared logic. It is now used as a canonical reference for method-level reconstruction.
+
+The current upstream branch targets Minecraft 26.3/26.4 and Java 25, not this project's Minecraft 1.21.1 / NeoForge 21.1.268 / Java 21 target. Do not copy its tree wholesale. Preserve Celestial-only planet/orbit/gravity behavior and translate only the shared methods/classes proven compatible with the original 1.21.1 bytecode.
+
+Initial verified candidates include:
+- `FlatLayers`: matching record structure, codec, and method behavior.
+- `CubePlanetMath`: matching math formulas; keep Celestial's additional mutable edge-rounding API.
+- `SeamPaths`: matching aim/distance and shared unfolding logic; upstream's extra inverse `fold` operation is not present in the decompiled Celestial class.
+- `CubeGravity` and `SeamLayout`: heavily extended by Celestial; use upstream only as a reference for shared portions.
+
+See [UPSTREAM_CUBISM_REFERENCE.md](docs/UPSTREAM_CUBISM_REFERENCE.md) for the class map, version caveats, CI diagnostics, and comparison plan.
 
 ## Build and runtime verification
 
