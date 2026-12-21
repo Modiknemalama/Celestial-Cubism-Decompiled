@@ -197,7 +197,7 @@ public abstract class EntityMixin implements GravityEntityAccess, PillarMotionAc
       if (var1 == MoverType.SELF && this.cubism$wasOnGround && !this.onGround() && !(var2.y > 0.0) && !this.noPhysics) {
          EntityMixin var5 = this;
          if ((Object)this instanceof LivingEntity) {
-            LivingEntity var4 = (LivingEntity)var5;
+            LivingEntity var4 = (LivingEntity)(Object)var5;
             if (!var4.isFallFlying()
                && !var4.onClimbable()
                && !this.isInWater()
