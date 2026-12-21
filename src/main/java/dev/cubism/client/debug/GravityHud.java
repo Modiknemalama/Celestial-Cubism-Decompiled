@@ -23,6 +23,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 public final class GravityHud {
@@ -39,11 +41,11 @@ public final class GravityHud {
 
    public static void register(IEventBus var0) {
       var0.addListener(
-         var0x -> var0x.registerBelow(VanillaGuiLayers.CHAT, ResourceLocation.fromNamespaceAndPath("cubism", "gravity_debug"), GravityHud::extract)
+         (RegisterGuiLayersEvent var0x) -> var0x.registerBelow(VanillaGuiLayers.CHAT, ResourceLocation.fromNamespaceAndPath("cubism", "gravity_debug"), GravityHud::extract)
       );
       NeoForge.EVENT_BUS
          .addListener(
-            var0x -> var0x.getDispatcher()
+            (RegisterCommandsEvent var0x) -> var0x.getDispatcher()
                .register(
                   (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("cubegravity").executes(var0xx -> {
                            visible = !visible;
