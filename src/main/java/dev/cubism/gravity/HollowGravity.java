@@ -122,7 +122,7 @@ public final class HollowGravity extends SavedData {
 
    private static Map<Long, HollowGravity.Mass> natural(HollowGravity.Body var0) {
       int var1 = var0.radius;
-      HashMap var2 = new HashMap();
+      HashMap<Long, HollowGravity.Mass> var2 = new HashMap<>();
       int var3 = var1 + 12;
       int var4 = Math.max(0, var1 - (var0.drift ? 36 : 23));
 
@@ -145,11 +145,11 @@ public final class HollowGravity extends SavedData {
          return this.field;
       }
 
-      Map var2 = NATURAL.computeIfAbsent(var1, HollowGravity::natural);
-      HashMap var3 = new HashMap(var2);
+      Map<Long, HollowGravity.Mass> var2 = NATURAL.computeIfAbsent(var1, HollowGravity::natural);
+      HashMap<Long, HollowGravity.Mass> var3 = new HashMap<>(var2);
       this.changes.forEach((var1x, var2x) -> var3.merge(var1x, var2x, HollowGravity.Mass::plus));
       HollowGravity.Mass var4 = new HollowGravity.Mass(0, 0, 0, 0);
-      ArrayList var5 = new ArrayList();
+      ArrayList<HollowGravity.Source> var5 = new ArrayList<>();
 
       for (HollowGravity.Mass var6 : var3.values()) {
          if (var6.count > 0) {
