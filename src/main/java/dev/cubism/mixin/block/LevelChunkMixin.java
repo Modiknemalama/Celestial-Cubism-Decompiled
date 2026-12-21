@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LevelChunkMixin {
    @Inject(method = "setBlockState", at = @At("RETURN"))
    private void cubism$surveyChange(BlockPos var1, BlockState var2, boolean var3, CallbackInfoReturnable<BlockState> var4) {
-      LevelChunk var5 = (LevelChunk)this;
+      LevelChunk var5 = (LevelChunk)(Object)this;
       Level var7;
       if (var4.getReturnValue() != null && (var7 = var5.getLevel()) instanceof ServerLevel) {
          ServerLevel var6 = (ServerLevel)var7;
