@@ -5,7 +5,6 @@ on:
     branches:
       - restore/**
     paths:
-      - 'docs/RUNTIME_VALIDATION.md'
       - 'src/main/java/**'
       - 'src/main/resources/**'
       - 'build.gradle'
