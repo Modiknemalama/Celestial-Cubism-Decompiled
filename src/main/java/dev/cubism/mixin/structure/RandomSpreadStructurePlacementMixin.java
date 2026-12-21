@@ -18,7 +18,7 @@ public abstract class RandomSpreadStructurePlacementMixin {
    @ModifyReturnValue(method = "getPotentialStructureChunk", at = @At("RETURN"))
    private ChunkPos cubism$moveInward(ChunkPos var1) {
       SeamLayout var2 = SeamLayout.active();
-      int var3 = var2 == null ? -1 : StructureMargins.of((RandomSpreadStructurePlacement)this);
+      int var3 = var2 == null ? -1 : StructureMargins.of((RandomSpreadStructurePlacement)(Object)this);
       return var3 == -1 ? var1 : StructureMargins.squeeze(var2, var3, var1);
    }
 
@@ -30,7 +30,7 @@ public abstract class RandomSpreadStructurePlacementMixin {
 
    @Unique
    private boolean cubism$isMovedChunk(@Nullable SeamLayout var1, ChunkGeneratorStructureState var2, int var3, int var4, Operation<Boolean> var5) {
-      RandomSpreadStructurePlacement var6 = (RandomSpreadStructurePlacement)this;
+      RandomSpreadStructurePlacement var6 = (RandomSpreadStructurePlacement)(Object)this;
       int var7 = var1 == null ? -1 : StructureMargins.of(var6);
       if (var7 == -1) {
          return (Boolean)var5.call(new Object[]{var2, var3, var4});
