@@ -19,7 +19,7 @@ public abstract class ServerLevelFightSaveMixin {
       )
    )
    private void cubism$savePlanetFight(WorldData var1, Data var2, Operation<Void> var3) {
-      ServerLevel var4 = (ServerLevel)this;
+      ServerLevel var4 = (ServerLevel)(Object)this;
       if (EndPlanet.fightOrigin(var4) != null) {
          EndPlanet.saveFight(var4, var2);
       } else {
