@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 public abstract class PlayerFlightMixin {
    @ModifyConstant(method = "travel", constant = @Constant(doubleValue = 0.6))
    private double cubism$keepVerticalMomentum(double var1) {
-      return var1 + (1.0 - var1) * CelestialTravel.coastingWeight((Player)this);
+      return var1 + (1.0 - var1) * CelestialTravel.coastingWeight((Player)(Object)this);
    }
 
    @WrapMethod(method = "travel")
    private void cubism$travelInAirFrame(Vec3 var1, Operation<Void> var2) {
       PlayerFlightMixin var4 = this;
-      if (this instanceof LocalPlayer) {
+      if ((Object)this instanceof LocalPlayer) {
          LocalPlayer var3 = (LocalPlayer)var4;
          SeamLayout var5 = CelestialTravel.coasts(var3) ? SeamLayout.of(var3) : null;
          if (var5 == null) {
