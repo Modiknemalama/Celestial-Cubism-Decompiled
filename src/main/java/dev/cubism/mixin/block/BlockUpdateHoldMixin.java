@@ -33,7 +33,7 @@ public abstract class BlockUpdateHoldMixin {
       Direction var1, BlockState var2, LevelAccessor var3, BlockPos var4, BlockPos var5, CallbackInfoReturnable<BlockState> var6
    ) {
       if (cubism$ownerMissing(var3, var4)) {
-         var6.setReturnValue((BlockState)this);
+         var6.setReturnValue((BlockState)(Object)this);
       }
    }
 
