@@ -44,6 +44,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -55,18 +59,18 @@ public class CubismClient {
 
    public CubismClient(IEventBus var1) {
       GravityHud.register(var1);
-      var1.addListener(var0 -> {
+      var1.addListener((RegisterShadersEvent var0) -> {
          try {
             CelestialShaders.register(var0);
          } catch (IOException var2) {
             throw new UncheckedIOException("Failed to load Cubism sky shaders", var2);
          }
       });
-      var1.addListener(var0 -> {
+      var1.addListener((RegisterColorHandlersEvent.Block var0) -> {
          BuiltInRegistries.BLOCK.getOptional(MoonDust.ID).ifPresent(var1x -> var0.register(LUNAR_TINT, new Block[]{var1x}));
          BuiltInRegistries.BLOCK.getOptional(MARTIAN_SAND).ifPresent(var1x -> var0.register(MARS_TINT, new Block[]{var1x}));
       });
-      var1.addListener(var0 -> {
+      var1.addListener((RegisterColorHandlersEvent.Item var0) -> {
          BuiltInRegistries.ITEM.getOptional(MoonDust.ID).ifPresent(var1x -> var0.register((var0xx, var1xx) -> LUNAR_TINT.itemColor(), new ItemLike[]{var1x}));
          BuiltInRegistries.ITEM.getOptional(MARTIAN_SAND).ifPresent(var1x -> var0.register((var0xx, var1xx) -> MARS_TINT.itemColor(), new ItemLike[]{var1x}));
       });
@@ -86,7 +90,7 @@ public class CubismClient {
       NeoForge.EVENT_BUS.addListener(var0 -> GravityHud.tick(Minecraft.getInstance()));
       NeoForge.EVENT_BUS
          .addListener(
-            var0 -> var0.getDispatcher()
+            (RegisterCommandsEvent var0) -> var0.getDispatcher()
                .register(
                   (LiteralArgumentBuilder)Commands.literal("cubetrace")
                      .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 600)).executes(var0x -> {
