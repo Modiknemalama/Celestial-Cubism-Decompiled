@@ -134,7 +134,7 @@ public abstract class LivingEntityMixin extends Entity {
                if (!this.isNoGravity() && !((LivingEntity)(Object)this).hasEffect(MobEffects.LEVITATION)) {
                   LivingEntityMixin var15 = this;
                   if ((Object)this instanceof Player) {
-                     Player var14 = (Player)var15;
+                     Player var14 = (Player)(Object)var15;
                      if (var14.getAbilities().flying) {
                         break label64;
                      }
@@ -151,7 +151,7 @@ public abstract class LivingEntityMixin extends Entity {
                if (var17 > 0.02) {
                   LivingEntityMixin var20 = this;
                   if ((Object)this instanceof Player) {
-                     Player var19 = (Player)var20;
+                     Player var19 = (Player)(Object)var20;
                      if (!var19.getAbilities().flying
                         && this.jumping != var19.isShiftKeyDown()
                         && SeamInteraction.regionFace(var3, this.getX(), this.getZ()) == SeamLayout.SPACE) {
@@ -170,7 +170,7 @@ public abstract class LivingEntityMixin extends Entity {
                if (!this.onGround() && !((LivingEntity)(Object)this).hasEffect(MobEffects.LEVITATION) && !GravityLock.locked(this)) {
                   LivingEntityMixin var7 = this;
                   if ((Object)this instanceof Player) {
-                     Player var6 = (Player)var7;
+                     Player var6 = (Player)(Object)var7;
                      if (var6.getAbilities().flying) {
                         break label74;
                      }
