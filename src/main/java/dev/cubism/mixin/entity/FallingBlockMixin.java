@@ -20,7 +20,7 @@ public abstract class FallingBlockMixin {
    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
    private void cubism$waitForEntityTicking(BlockState var1, ServerLevel var2, BlockPos var3, RandomSource var4, CallbackInfo var5) {
       if (SeamLayout.at(var2, var3) != null && !var2.isPositionEntityTicking(var3)) {
-         var2.scheduleTick(var3, (Block)this, 20);
+         var2.scheduleTick(var3, (Block)(Object)this, 20);
          var5.cancel();
       }
    }
