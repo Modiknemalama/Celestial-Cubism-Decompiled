@@ -37,6 +37,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -90,14 +92,14 @@ public final class GravityLock {
    public static void register(IEventBus var0) {
       EFFECTS.register(var0);
       POTIONS.register(var0);
-      NeoForge.EVENT_BUS.addListener(var0x -> {
+      NeoForge.EVENT_BUS.addListener((RegisterBrewingRecipesEvent var0x) -> {
          var0x.getBuilder().addMix(Potions.AWKWARD, net.minecraft.world.item.Items.SHULKER_SHELL, STEADFAST_POTION);
          var0x.getBuilder().addMix(STEADFAST_POTION, net.minecraft.world.item.Items.REDSTONE, LONG_STEADFAST_POTION);
       });
       ARMOR.register(var0);
       ITEMS.register(var0);
       var0.addListener(
-         var0x -> {
+         (BuildCreativeModeTabContentsEvent var0x) -> {
             if (var0x.getTabKey().equals(CreativeModeTabs.COMBAT)) {
                var0x.insertAfter(
                   net.minecraft.world.item.Items.TURTLE_HELMET.getDefaultInstance(),
