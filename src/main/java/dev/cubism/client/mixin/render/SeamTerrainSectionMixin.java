@@ -18,8 +18,8 @@ public abstract class SeamTerrainSectionMixin {
    @Inject(method = "createVertexSorting", at = @At("HEAD"), cancellable = true)
    private void cubism$sortFromFaceCamera(CallbackInfoReturnable<VertexSorting> var1) {
       SeamTerrainSectionMixin var3 = this;
-      if (this instanceof SeamTerrainRenderer.Section) {
-         SeamTerrainRenderer.Section var2 = (SeamTerrainRenderer.Section)var3;
+      if ((Object)this instanceof SeamTerrainRenderer.Section) {
+         SeamTerrainRenderer.Section var2 = (SeamTerrainRenderer.Section)(Object)var3;
          var1.setReturnValue(var2.seamSorting());
       }
    }
@@ -32,7 +32,7 @@ public abstract class SeamTerrainSectionMixin {
       )
    )
    private void cubism$keepDetachedEntitiesOutOfVanilla(LevelRenderer var1, Collection<BlockEntity> var2, Collection<BlockEntity> var3, Operation<Void> var4) {
-      if (!(this instanceof SeamTerrainRenderer.Section)) {
+      if (!((Object)this instanceof SeamTerrainRenderer.Section)) {
          var4.call(new Object[]{var1, var2, var3});
       }
    }
