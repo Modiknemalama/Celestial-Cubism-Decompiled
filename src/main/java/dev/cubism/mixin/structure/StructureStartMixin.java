@@ -142,7 +142,7 @@ public abstract class StructureStartMixin implements StartClip {
       if (var0 != null) {
          int[] var5 = var2.getIntArray("CubeworldClip");
          if (var5.length == 6) {
-            ((StartClip)var0).cubism$setClip(new BoundingBox(var5[0], var5[1], var5[2], var5[3], var5[4], var5[5]));
+            ((StartClip)(Object)var0).cubism$setClip(new BoundingBox(var5[0], var5[1], var5[2], var5[3], var5[4], var5[5]));
          }
       }
 
