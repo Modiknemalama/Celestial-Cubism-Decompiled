@@ -32,3 +32,17 @@ Those checks must be run separately before calling the restoration runtime-verif
 The first Xvfb client launch built and packaged the JAR successfully, then failed during CubismMod construction. The cause was an untyped event listener in CubeNetworking.register(): because its lambda did not read the event parameter, Java inferred the abstract base type Event, which NeoForge refuses to register.
 
 The original CubeNetworking.class confirms the intended listener descriptor is ServerStoppedEvent. The working source now registers a typed ServerStoppedEvent listener that calls PlanetMap.clear(), preserving the intended cache cleanup on server shutdown. This is a startup-registration fix, not a Mixin transformation failure. The smoke test must be rerun before runtime startup can be considered verified.
+
+
+## Verified client smoke result — 2026-12-21
+
+The client smoke workflow completed successfully on commit `ba5b915b622a4683950028db38631c5ed02e5b7e`:
+
+- Workflow run: [50861911569](https://github.com/Modiknemalama/Celestial-Cubism-Decompiled/actions/runs/50861911569)
+- Full `clean build`, JAR content validation, and artifact upload all succeeded.
+- Mixin initialized with `JAVA_21` compatibility.
+- Minecraft initialized its client user, reloaded the resource manager, and created the core texture atlases.
+- The smoke window ended after its bounded 240-second run. The process tree required SIGKILL escalation (exit status 137), which the workflow now accepts only after the full timeout and successful startup checks, with no Mixin/mod-loading/crash markers.
+- Built artifact: `celestial-cubism-neoforge-1.21.1`, artifact ID `17464655998` (910,401 bytes).
+
+The headless runner reports missing narrator/OpenAL facilities; those are runner audio-device limitations and did not stop resource loading. This smoke test confirms client startup through resource loading and Mixin configuration acceptance. It does not yet verify the title screen, world creation, terrain generation, gameplay, or dedicated-server behavior.
