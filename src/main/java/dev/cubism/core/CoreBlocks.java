@@ -2,6 +2,7 @@ package dev.cubism.core;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraft.world.item.CreativeModeTab.TabVisibility;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
@@ -29,7 +30,7 @@ public final class CoreBlocks {
       BLOCKS.register(var0);
       ITEMS.register(var0);
       var0.addListener(
-         var0x -> {
+         (BuildCreativeModeTabContentsEvent var0x) -> {
             if (var0x.getTabKey().equals(CreativeModeTabs.NATURAL_BLOCKS)) {
                var0x.insertAfter(
                   net.minecraft.world.item.Items.BUDDING_AMETHYST.getDefaultInstance(),
