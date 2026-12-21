@@ -36,7 +36,7 @@ public final class CubeStructureMap {
    }
 
    public static List<Holder<StructureSet>> candidates(HolderLookup<StructureSet> var0, MultiNoiseBiomeSource var1) {
-      Set var2 = var1.possibleBiomes();
+      Set<Holder<Biome>> var2 = var1.possibleBiomes();
       return var0.listElements()
          .filter(var0x -> ((StructureSet)var0x.value()).placement() instanceof RandomSpreadStructurePlacement)
          .filter(
@@ -60,8 +60,8 @@ public final class CubeStructureMap {
       @Nullable CubeBiomeMap var7,
       BooleanSupplier var8
    ) {
-      HashSet var9 = new HashSet();
-      List var10 = var4.stream().filter(var1x -> var5 == null || var1x.unwrapKey().map(var5::contains).orElse(false)).toList();
+      HashSet<ResourceKey<StructureSet>> var9 = new HashSet<>();
+      List<Holder<StructureSet>> var10 = var4.stream().filter(var1x -> var5 == null || var1x.unwrapKey().map(var5::contains).orElse(false)).toList();
       scan(var0, var1, var2, var3, var10, var6, var8, (var1x, var2x) -> {
          var1x.unwrapKey().ifPresent(var9::add);
          return true;
@@ -69,7 +69,7 @@ public final class CubeStructureMap {
       if (var7 != null) {
          SeamLayout var11 = SeamLayout.of(var1);
 
-         for (Holder var12 : var10) {
+         for (Holder<StructureSet> var12 : var10) {
             if (var12.unwrapKey().filter(var9::contains).isEmpty() && likelyBeyondScan(var12, var11, var7)) {
                var12.unwrapKey().ifPresent(var9::add);
             }
@@ -89,20 +89,20 @@ public final class CubeStructureMap {
          double var11 = SeamLayout.FACES.length * (var5 * var5 - var7 * var7) / (var9 * var9) * ((SpreadingPlacementAccessor)var3).cubism$frequency();
          int var13 = 0;
          int var14 = 0;
-         HashMap var15 = new HashMap();
-         Holder[][] var19 = var2.surface;
+         HashMap<Holder<Biome>, Boolean> var15 = new HashMap<>();
+         Holder<Biome>[][] var19 = var2.surface;
          int var18 = var2.surface.length;
 
          for (int var17 = 0; var17 < var18; var17++) {
-            Holder[] var16 = var19[var17];
-            Holder[] var23 = var16;
+            Holder<Biome>[] var16 = var19[var17];
+            Holder<Biome>[] var23 = var16;
             int var22 = var16.length;
 
             for (int var21 = 0; var21 < var22; var21++) {
-               Holder var20 = var23[var21];
+               Holder<Biome> var20 = var23[var21];
                if (var20 != null) {
                   var13++;
-                  if (var15.computeIfAbsent(var20, var1x -> fits(var0, List.of((Holder<Biome>)var1x)))) {
+                  if (var15.computeIfAbsent(var20, var1x -> fits(var0, List.of(var1x)))) {
                      var14++;
                   }
                }
@@ -129,7 +129,7 @@ public final class CubeStructureMap {
       @Nullable StructureVerifier var5,
       BooleanSupplier var6
    ) {
-      ArrayList var7 = new ArrayList();
+      ArrayList<Vector3f> var7 = new ArrayList<>();
       SeamLayout var8 = SeamLayout.of(var1);
       scan(var0, var1, var2, var3, List.of(var4), var5, var6, (var2x, var3x) -> {
          var7.add(new Vector3f(var3x[0], var3x[1] - var8.centerY, var3x[2]).div(var8.radius));
@@ -140,7 +140,7 @@ public final class CubeStructureMap {
 
    public static List<Vector3f> strongholdPositions(CubeSettings var0, long var1) {
       SeamLayout var3 = SeamLayout.of(var0);
-      ArrayList var4 = new ArrayList();
+      ArrayList<Vector3f> var4 = new ArrayList<>();
       int[] var5 = new int[3];
 
       for (ChunkPos var6 : StrongholdPositions.positions(var3, var1)) {
@@ -198,10 +198,10 @@ public final class CubeStructureMap {
       BooleanSupplier var5,
       CubeStructureMap.Hit var6
    ) {
-      HashSet var7 = new HashSet(var3);
+      HashSet<Holder<StructureSet>> var7 = new HashSet<>(var3);
       int var8 = Math.min(var1.radius, 1024);
       int var9 = var8 == var1.radius ? 64 : 0;
-      HashSet var10 = new HashSet();
+      HashSet<Holder<StructureSet>> var10 = new HashSet<>();
       var3.stream().filter(CubeStructureMap::movesOntoFace).forEach(var10::add);
       int[] var12 = new int[3];
 
@@ -218,19 +218,19 @@ public final class CubeStructureMap {
                int var18 = var16 * 16;
                boolean var19 = Math.abs(var17 - var14) > var8 || Math.abs(var18) > var8;
                if (!var19 || Math.abs(var17 - var14) <= var8 + var9 && Math.abs(var18) <= var8 + var9 && var1.faceIndexAt(var17 + 8) == var13) {
-                  Holder var20 = null;
-                  Holder[] var24;
+                  Holder<Biome> var20 = null;
+                  Holder<StructureSet>[] var24;
                   int var23 = (var24 = var7.toArray(new Holder[0])).length;
 
                   for (int var22 = 0; var22 < var23; var22++) {
-                     Holder var21 = var24[var22];
+                     Holder<StructureSet> var21 = var24[var22];
                      if ((!var19 || var10.contains(var21)) && ((StructureSet)var21.value()).placement().isStructureChunk(var2, var15, var16)) {
                         if (var20 == null) {
                            var1.toCube(var13, Math.clamp(var17, var14 - var8, var14 + var8), var1.centerY + var1.radius, Math.clamp(var18, -var8, var8), var12);
                            var20 = var0.surfaceBiomeAt(var12[0], var12[1], var12[2]);
                         }
 
-                        Holder var25 = var20;
+                        Holder<Biome> var25 = var20;
                         if ((fits(var21, List.of(var25)) || fits(var21, caveOnly(var0.caveBiomesBelow(var12, SeamLayout.FACES[var13].getNormal()))))
                            && (var4 == null || var4.generates(var21, var15, var16))
                            && var6.accept(var21, var12)) {
