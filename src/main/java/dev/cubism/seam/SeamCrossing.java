@@ -65,9 +65,9 @@ public final class SeamCrossing {
    public static void tick(ServerLevel var0) {
       SeamLayout var1 = SeamLayout.of(var0);
       if (var1 != null) {
-         ArrayList var2 = new ArrayList();
-         ArrayList var3 = new ArrayList();
-         ArrayList var4 = new ArrayList();
+         ArrayList<Entity> var2 = new ArrayList<>();
+         ArrayList<SeamCrossing.Turned> var3 = new ArrayList<>();
+         ArrayList<Entity> var4 = new ArrayList<>();
          var0.getAllEntities().forEach(var4::add);
 
          for (Entity var6 : var4) {
@@ -141,9 +141,9 @@ public final class SeamCrossing {
                ((GravityEntityAccess)var24).cubism$setSpaceFace(SeamInteraction.regionFace(var25, var24.getX(), var24.getZ()));
             }
 
-            ArrayList var28 = new ArrayList();
+            ArrayList<Entity> var28 = new ArrayList<>();
             var24.getIndirectPassengers().forEach(var28::add);
-            ArrayList var29 = new ArrayList();
+            ArrayList<SeamCrossing.Turned> var29 = new ArrayList<>();
 
             for (Entity var30 : var28) {
                var29.add(turned(var25, var30, var27));
@@ -334,12 +334,12 @@ public final class SeamCrossing {
 
       BaseRailBlock var5 = (BaseRailBlock)var6;
       RailShape var7 = railShape(var4);
-      List var8 = railEnds(var7);
+      List<Direction> var8 = railEnds(var7);
       if (var8.contains(var3)) {
          return var7;
       }
 
-      ArrayList var9 = new ArrayList();
+      ArrayList<Direction> var9 = new ArrayList<>();
 
       for (Direction var10 : var8) {
          BlockPos var12 = var2.relative(var10);
