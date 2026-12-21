@@ -276,7 +276,7 @@ public final class StructureAudit {
    }
 
    public static int print(CommandSourceStack var0) {
-      List var1 = report(SeamLayout.of(var0.getServer().overworld()));
+      List<String> var1 = report(SeamLayout.of(var0.getServer().overworld()));
       Path var2 = FMLPaths.GAMEDIR.get().resolve("debug").resolve("structure-audit.txt");
 
       try {
