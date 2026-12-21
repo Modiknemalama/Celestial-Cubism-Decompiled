@@ -109,3 +109,8 @@ The latest build passed `PlanetMap` and exposed one malformed resource-cleanup b
 ## Twelfth recovery batch
 
 The latest build passed `EndPillarRenderer` and exposed one malformed cleanup block in `client/render/SolarView.java`. The solar mesh builder now closes its `MeshData` and `ByteBufferBuilder` with nested `finally` blocks. Its three-axis, two-sided quad generation, index order, UV mapping, vertex format, and upload path are retained.
+
+
+## Thirteenth recovery batch
+
+The latest build passed `SolarView` and exposed one malformed cleanup block in `client/render/PlanetRings.java`. The ring mesh builder now closes `MeshData` and `ByteBufferBuilder` with nested `finally` blocks. It retains 128 segments, 768 vertices, the original triangle order, and the same vertex format and upload path.
