@@ -264,7 +264,7 @@ public final class PlanetView {
       int var41 = Mth.positiveCeilDiv(var2, 8);
       int[][] var42 = new int[var4][var41 + 1];
       PlanetView.Corners var43 = new PlanetView.Corners(var0);
-      HashMap var44 = new HashMap();
+      HashMap<PlanetView.EdgeKey, List<int[]>> var44 = new HashMap<>();
 
       for (int var45 = 0; var45 < var4; var45++) {
          for (int var47 = 0; var47 < var2; var47++) {
