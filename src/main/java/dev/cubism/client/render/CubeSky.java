@@ -818,81 +818,40 @@ public final class CubeSky {
       }
    }
 
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private static CelestialMesh buildBox() {
-      Throwable var0 = null;
-      Object var1 = null;
-
+      ByteBufferBuilder buffer = new ByteBufferBuilder(36 * DefaultVertexFormat.POSITION.getVertexSize());
       try {
-         ByteBufferBuilder var2 = new ByteBufferBuilder(36 * DefaultVertexFormat.POSITION.getVertexSize());
+         BufferBuilder builder = new BufferBuilder(buffer, Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+         float extent = 50.0F;
 
-         CelestialMesh var10000;
+         for (int axis = 0; axis < 3; axis++) {
+            for (int side = -1; side <= 1; side += 2) {
+               Vector3f[] vertices = new Vector3f[4];
+               for (int corner = 0; corner < 4; corner++) {
+                  float a = corner != 1 && corner != 2 ? -extent : extent;
+                  float b = corner >= 2 ? extent : -extent;
+                  float[] coordinates = new float[3];
+                  coordinates[axis] = side * extent;
+                  coordinates[(axis + 1) % 3] = a;
+                  coordinates[(axis + 2) % 3] = b;
+                  vertices[corner] = new Vector3f(coordinates[0], coordinates[1], coordinates[2]);
+               }
+
+               for (int index : new int[]{0, 1, 2, 0, 2, 3}) {
+                  Vector3f vertex = vertices[index];
+                  builder.addVertex(vertex.x, vertex.y, vertex.z);
+               }
+            }
+         }
+
+         MeshData meshData = builder.buildOrThrow();
          try {
-            BufferBuilder var3 = new BufferBuilder(var2, Mode.TRIANGLES, DefaultVertexFormat.POSITION);
-            float var4 = 50.0F;
-
-            for (int var5 = 0; var5 < 3; var5++) {
-               for (byte var6 = -1; var6 <= 1; var6 += 2) {
-                  Vector3f[] var7 = new Vector3f[4];
-
-                  for (int var8 = 0; var8 < 4; var8++) {
-                     float var9 = var8 != 1 && var8 != 2 ? -var4 : var4;
-                     float var10 = var8 >= 2 ? var4 : -var4;
-                     float[] var11 = new float[3];
-                     var11[var5] = var6 * var4;
-                     var11[(var5 + 1) % 3] = var9;
-                     var11[(var5 + 2) % 3] = var10;
-                     var7[var8] = new Vector3f(var11[0], var11[1], var11[2]);
-                  }
-
-                  int[] var38;
-                  int var37 = (var38 = new int[]{0, 1, 2, 0, 2, 3}).length;
-
-                  for (int var36 = 0; var36 < var37; var36++) {
-                     int var35 = var38[var36];
-                     var3.addVertex(var7[var35].x, var7[var35].y, var7[var35].z);
-                  }
-               }
-            }
-
-            Throwable var32 = null;
-            Object var33 = null;
-
-            try {
-               MeshData var34 = var3.buildOrThrow();
-
-               try {
-                  var10000 = CelestialMesh.upload(DefaultVertexFormat.POSITION, var34.vertexBuffer());
-               } finally {
-                  if (var34 != null) {
-                     var34.close();
-                  }
-               }
-            } catch (Throwable var29) {
-               if (var32 == null) {
-                  var32 = var29;
-               } else if (var32 != var29) {
-                  var32.addSuppressed(var29);
-               }
-
-               throw var32;
-            }
+            return CelestialMesh.upload(DefaultVertexFormat.POSITION, meshData.vertexBuffer());
          } finally {
-            if (var2 != null) {
-               var2.close();
-            }
+            meshData.close();
          }
-
-         return var10000;
-      } catch (Throwable var31) {
-         if (var0 == null) {
-            var0 = var31;
-         } else if (var0 != var31) {
-            var0.addSuppressed(var31);
-         }
-
-         throw var0;
+      } finally {
+         buffer.close();
       }
    }
 
