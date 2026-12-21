@@ -114,7 +114,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
                NoiseGeneratorSettings.CODEC.fieldOf("settings").forGetter(NoiseBasedChunkGenerator::generatorSettings),
                CubeSettings.CODEC.optionalFieldOf("cubism").forGetter(var0xx -> Optional.ofNullable(((CubeSettings.Holder)var0xx).cubism$settings()))
             )
-            .apply(var0x, var0x.stable((Function3)(var0xx, var1, var2) -> {
+            .apply(var0x, var0x.stable((var0xx, var1, var2) -> {
                NoiseBasedChunkGenerator var3 = new NoiseBasedChunkGenerator(var0xx, var1);
                ((CubeSettings.Holder)var3).cubism$setSettings((CubeSettings)var2.orElse(null));
                return var3;
