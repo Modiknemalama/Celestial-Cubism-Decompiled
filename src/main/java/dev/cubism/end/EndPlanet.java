@@ -22,6 +22,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedData.Factory;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
 
 public final class EndPlanet {
@@ -40,7 +42,7 @@ public final class EndPlanet {
    }
 
    public static void register() {
-      NeoForge.EVENT_BUS.addListener(var0 -> {
+      NeoForge.EVENT_BUS.addListener((ServerStartedEvent var0) -> {
          MinecraftServer var1 = var0.getServer();
          ServerLevel var2 = var1.overworld();
          SeamLayout var3 = grid(var2);
@@ -51,7 +53,7 @@ public final class EndPlanet {
       });
       NeoForge.EVENT_BUS
          .addListener(
-            var0 -> {
+            (LevelTickEvent.Post var0) -> {
                Level var2;
                if ((var2 = var0.getLevel()) instanceof ServerLevel) {
                   ServerLevel var1 = (ServerLevel)var2;
