@@ -82,7 +82,7 @@ def repair_structure_audit(path: Path) -> None:
     for old, new, label in replacements:
         source = replace_once(source, old, new, label)
 
-    if "private record Drawing(Piece piece, SeamFold.@Nullable Fold fold)" not in source:
+    if "private record Drawing(StructureAudit.Piece piece, SeamFold.@Nullable Fold fold)" not in source:
         fail("StructureAudit overlay is not the expected Vineflower source")
     path.write_text(source, encoding="utf-8")
 
